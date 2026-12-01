@@ -4,10 +4,10 @@ kind: SoftwareListing
 metadata:
   companyRef: "companies/rapidfort"
   vendor: "RapidFort, Inc."
-  product: "RapidFort Platform"
-  shortDescription: "RapidFort is a software supply chain security platform designed to eliminate vulnerabilities and provide full visibility into the software organizations ship."
+  product: "RapidFort Near Zero CVE Image Catalog"
+  shortDescription: "RapidFort provides over 50,000 Near Zero CVE drop-in replacement, minimal, scratch, distroless or full OS DISA validated STIG and FIPS Curated images."
   fullDescription: "RapidFort is a software supply chain security platform designed to eliminate vulnerabilities and provide full visibility into the software organizations ship. The platform combines curated near-zero-CVE images, runtime-based attack surface reduction, and automated SBOM, RBOM, and compliance reporting in a single solution. It helps security and engineering teams eliminate CVEs, meet regulatory requirements, and ship secure software with confidence. RapidFort integrates with existing development workflows and deploys in the cloud, on-premises, or in air-gapped environments."
-  sovereignCoreRelevance: "Deploys on-premises and in air-gapped environments to analyze and harden containerized workloads, producing SBOM, RBOM, and compliance evidence with no data leaving the customer environment."
+  sovereignCoreRelevance: "Deploy any OS, Framework, or Application in your Sovereign Core, compliance-ready with minimal vulnerabilities in an air-gapped environment."
   category: "security"
   industries: ["government", "bfsi", "healthcare", "sovereign_ai"]
   intendedUsers: ["DevSecOps engineers", "Application security teams", "Platform engineers", "Software developers", "Cloud operations teams", "Security and compliance teams"]
