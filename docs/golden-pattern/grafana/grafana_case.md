@@ -231,7 +231,7 @@ For more details on OIDC support in Grafana see [Grafana Generic OAuth documenta
 
 ### 4.1 Architecture Diagram
 
-![Architecture diagram showing end to end flow for BYOP RBAC For Grafana](grafana_iam_architecture.drawio.svg)
+![Architecture diagram showing end to end flow for BYOP RBAC For Grafana](images/grafana_iam_architecture.drawio.svg)
 
 ### 4.2 OIDC Token and Role Enrichment Flow
 

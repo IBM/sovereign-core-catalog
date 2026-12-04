@@ -15,8 +15,8 @@ spec:
   serviceType: "ManagedOperations"
   additionalServiceTypes:
     - "SystemIntegration"
-  sovereignty:
-    corporateHQ: "India"
+  jurisdiction:
+    hq: "India"
     ultimateParentCompanyHQ: "India"
   links:
     productPageUrl: "https://www.techmahindra.com/platform/techm-orion/"

@@ -34,7 +34,7 @@
 
 ## Affected components
 
-<!-- List the files added or modified, e.g.:
+<!-- List the files added or modified, e.g:
 - components/software/open-source/redis/v8.10.2/metadata.yaml
 - companies/open-source/profile.yaml
 -->

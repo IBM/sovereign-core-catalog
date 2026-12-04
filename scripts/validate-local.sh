@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Sovereign Store — Local Structural Smoke Test
 # Pre-PR local check for metadata files. Full schema validation runs in CI.
+#
+# Performance note: each file is parsed by ONE awk process. The previous
+# implementation spawned several grep/sed/echo subprocesses per field, which is
+# extremely slow on Windows (Git Bash) where process creation is expensive.
 
 set -euo pipefail
 
@@ -8,243 +12,136 @@ echo "🚀 Starting Sovereign Store Structural Smoke Test..."
 
 FOUND_ERRORS=0
 
-# Checks if a given YAML key exists in the file
-has_yaml_key() {
-    local key="$1"
-    local file="$2"
-    grep -Eq "^[[:space:]]*${key}:" "$file"
+# awk program: validates one YAML file. Prints error lines; exits 1 on any error.
+# Variables: open_source (0/1)
+read -r -d '' AWK_PROG <<'AWK_EOF' || true
+function trim(s) { sub(/^[[:space:]]+/, "", s); sub(/[[:space:]]+$/, "", s); return s }
+
+# Strip surrounding quotes, or a trailing "# comment" for unquoted values
+function unquote(v,   q, i) {
+    v = trim(v)
+    q = substr(v, 1, 1)
+    if (q == "\"" || q == "'") {
+        i = index(substr(v, 2), q)
+        return (i > 0) ? substr(v, 2, i - 1) : substr(v, 2)
+    }
+    sub(/[[:space:]]+#.*$/, "", v)
+    if (v ~ /^#/) v = ""
+    return trim(v)
 }
 
-# Checks if a YAML key is present but empty (e.g. '', "", null, ~, or blank with no child block)
-is_yaml_key_empty() {
-    local key="$1"
-    local file="$2"
+function has(k) { return (k in first) }
 
-    local line_num
-    line_num=$(grep -n -E "^[[:space:]]*${key}:" "$file" | head -n 1 | cut -d: -f1)
-    [ -z "$line_num" ] && return 1
-
-    local line
-    line=$(sed -n "${line_num}p" "$file")
-
-    # Extract scalar value after key
-    local val
-    val=$(echo "$line" | sed -E "s/^[[:space:]]*${key}:[[:space:]]*//" | sed -E 's/[[:space:]]+$//')
-
-    # Case 1: Explicitly empty / null scalar values
-    case "$val" in
-        '""'|"''"|'null'|'~') return 0 ;;
-    esac
-
-    # Case 2: Non-empty inline value present
-    [ -n "$val" ] && return 1
-
-    # Case 3: Empty inline value — check if followed by indented child block / list item
-    local next_line cur_indent
-    next_line=$(sed -n "$((line_num + 1))p" "$file")
-    cur_indent=$(echo "$line" | sed -E 's/^([[:space:]]*).*/\1/')
-
-    # If next line has deeper indentation, it is a non-empty nested structure
-    if echo "$next_line" | grep -Eq "^${cur_indent}[[:space:]]+"; then
-        return 1
-    fi
-
-    return 0
+# Raw text after "key:" on the first line where the key appears
+function raw(k,   l) {
+    l = lines[first[k]]
+    sub("^[[:space:]]*" k ":", "", l)
+    return trim(l)
 }
 
-# Extracts the scalar value for a given key, stripped of quotes and surrounding whitespace
-get_yaml_scalar_value() {
-    local key="$1"
-    local file="$2"
-
-    local line
-    line=$(grep -E "^[[:space:]]*${key}:" "$file" | head -n 1 || true)
-    [ -z "$line" ] && return 1
-
-    local val
-    val=$(echo "$line" | sed -E "s/^[[:space:]]*${key}:[[:space:]]*//" | sed -E 's/[[:space:]]+$//')
-    # Strip surrounding single or double quotes
-    val=$(echo "$val" | sed -E 's/^["'"'"'](.*)["'"'"']$/\1/')
-    echo "$val"
+# Key present but empty: '', "", null, ~, or blank with no deeper-indented child block
+function is_empty(k,   r, i, ind, nxt, nind) {
+    r = raw(k)
+    if (r ~ /^(""|''|null|~)([[:space:]]+#.*)?$/) return 1
+    if (unquote(r) != "") return 0
+    i = first[k]
+    ind = lines[i];   match(ind, /^[[:space:]]*/); ind = substr(ind, 1, RLENGTH)
+    nxt = lines[i+1]; match(nxt, /^[[:space:]]*/); nind = RLENGTH
+    return !(nind > length(ind) && substr(nxt, 1, length(ind)) == ind)
 }
 
-# Extracts the scalar value for a key from a YAML file (same technique as is_yaml_key_empty)
-get_yaml_value() {
-    local key="$1"
-    local file="$2"
-    local line_num
-    line_num=$(grep -n -E "^[[:space:]]*${key}:" "$file" 2>/dev/null | head -n 1 | cut -d: -f1 || true)
-    [ -z "$line_num" ] && return 0
-    local line
-    line=$(sed -n "${line_num}p" "$file")
-    echo "$line" | sed -E "s/^[[:space:]]*${key}:[[:space:]]*//" | sed -E "s/^['\"]|['\"]$//g" | sed -E 's/[[:space:]]+$//'
+function check_enum(k, allowed,   v) {
+    if (!has(k)) return
+    v = unquote(raw(k))
+    if (v == "") return
+    if (v !~ ("^(" allowed ")$")) {
+        gsub(/\|/, " ", allowed)
+        print "  ❌ invalid enum value for '" k "': \"" v "\" — allowed: " allowed
+        err = 1
+    }
 }
 
-# Checks that a field's value is one of the allowed enum values (pipe-separated, e.g. "USA|UK|France")
-# No-op if the field is absent (presence is enforced separately by check_required_fields).
-check_enum_field() {
-    local key="$1"
-    local file="$2"
-    local allowed="$3"   # pipe-separated, e.g. "USA|UK|France"
-
-    # Skip if the key is not present in this file
-    if ! has_yaml_key "$key" "$file"; then
-        return 0
-    fi
-
-    local val
-    val=$(get_yaml_value "$key" "$file")
-
-    # Skip if value is empty (emptiness already caught by check_required_fields)
-    [ -z "$val" ] && return 0
-
-    if ! echo "$val" | grep -Eq "^(${allowed})$"; then
-        echo "  ❌ invalid enum value for '$key': \"$val\" — allowed: $(echo "$allowed" | tr '|' ' ')"
-        FOUND_ERRORS=1
-    fi
+function check_pattern(k, re, msg,   v) {
+    if (!has(k)) return
+    v = unquote(raw(k))
+    if (v != "" && v !~ re) {
+        print "  ❌ invalid " k ": '" v "' " msg
+        err = 1
+    }
 }
 
-# Validates field values against predefined formats and naming conventions
-validate_field_patterns() {
-    local meta_file="$1"
-
-    # apiVersion format
-    if has_yaml_key "apiVersion" "$meta_file"; then
-        local api_version
-        api_version=$(get_yaml_scalar_value "apiVersion" "$meta_file")
-        if [ -n "$api_version" ] && [ "$api_version" != "sovereign-catalog.io/v1alpha1" ]; then
-            echo "  ❌ invalid apiVersion format: '$api_version' (expected: sovereign-catalog.io/v1alpha1)"
-            FOUND_ERRORS=1
-        fi
-    fi
-
-    # slug naming convention: lowercase letters, numbers, and hyphens (no leading/trailing hyphen)
-    if has_yaml_key "slug" "$meta_file"; then
-        local slug
-        slug=$(get_yaml_scalar_value "slug" "$meta_file")
-        if [ -n "$slug" ] && ! echo "$slug" | grep -Eq "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$"; then
-            echo "  ❌ invalid slug format: '$slug' (expected: lowercase alphanumeric and hyphens, e.g. 'nova-shield-tech')"
-            FOUND_ERRORS=1
-        fi
-    fi
-
-    # companyRef format: companies/<slug>
-    if has_yaml_key "companyRef" "$meta_file"; then
-        local company_ref
-        company_ref=$(get_yaml_scalar_value "companyRef" "$meta_file")
-        if [ -n "$company_ref" ] && ! echo "$company_ref" | grep -Eq "^companies/[a-z0-9][a-z0-9-]*[a-z0-9]$|^companies/[a-z0-9]$"; then
-            echo "  ❌ invalid companyRef format: '$company_ref' (expected: 'companies/<slug>')"
-            FOUND_ERRORS=1
-        fi
-    fi
-
-    # lifecycleStatus enum
-    if has_yaml_key "lifecycleStatus" "$meta_file"; then
-        local lifecycle_status
-        lifecycle_status=$(get_yaml_scalar_value "lifecycleStatus" "$meta_file")
-        if [ -n "$lifecycle_status" ] && ! echo "$lifecycle_status" | grep -Eq "^(draft|review|approved|deprecated|retired)$"; then
-            echo "  ❌ invalid lifecycleStatus: '$lifecycle_status' (expected: draft|review|approved|deprecated|retired)"
-            FOUND_ERRORS=1
-        fi
-    fi
-
-    # storefrontVisibility enum
-    if has_yaml_key "storefrontVisibility" "$meta_file"; then
-        local storefront_vis
-        storefront_vis=$(get_yaml_scalar_value "storefrontVisibility" "$meta_file")
-        if [ -n "$storefront_vis" ] && ! echo "$storefront_vis" | grep -Eq "^(public|unlisted|private)$"; then
-            echo "  ❌ invalid storefrontVisibility: '$storefront_vis' (expected: public|unlisted|private)"
-            FOUND_ERRORS=1
-        fi
-    fi
-
-    # availabilityState enum
-    if has_yaml_key "availabilityState" "$meta_file"; then
-        local avail_state
-        avail_state=$(get_yaml_scalar_value "availabilityState" "$meta_file")
-        if [ -n "$avail_state" ] && ! echo "$avail_state" | grep -Eq "^(available_central_it|byop_ready|technical_assets_available|discoverable_only)$"; then
-            echo "  ❌ invalid availabilityState: '$avail_state' (expected: available_central_it|byop_ready|technical_assets_available|discoverable_only)"
-            FOUND_ERRORS=1
-        fi
-    fi
+{
+    sub(/\r$/, "")
+    lines[NR] = $0
+    if (match($0, /^[[:space:]]*[A-Za-z0-9_]+:/)) {
+        k = substr($0, 1, RLENGTH - 1)
+        sub(/^[[:space:]]+/, "", k)
+        if (!(k in first)) first[k] = NR
+    }
 }
 
-# Validates required fields for a catalog entry kind
-check_required_fields() {
-    local meta_file="$1"
-    local kind="$2"
-    local fields=""
+END {
+    err = 0
+    if (!has("kind")) { print "  ❌ missing required field: kind"; exit 1 }
+    kind = unquote(raw("kind")); gsub(/[[:space:]]/, "", kind)
 
-    case "$kind" in
-        CompanyProfile)
-            fields="apiVersion kind slug displayName corporateHQ website"
-            ;;
-        SoftwareListing)
-            fields="apiVersion kind companyRef vendor product version shortDescription fullDescription sovereignCoreRelevance category industries intendedUsers availabilityState lifecycleStatus storefrontVisibility hq format airgapReady podSecurityStandard type repository"
-            ;;
-        HardwareProfile)
-            fields="apiVersion kind companyRef vendor product shortDescription fullDescription sovereignCoreRelevance category industries intendedUsers availabilityState lifecycleStatus storefrontVisibility hq capabilities"
-            ;;
-        ModelListing)
-            fields="apiVersion kind companyRef vendor product version shortDescription fullDescription sovereignCoreRelevance category industries intendedUsers availabilityState lifecycleStatus storefrontVisibility enabled license hq format weightsRepository servingEngine"
-            ;;
-        ServiceProfile)
-            fields="apiVersion kind companyRef name shortDescription fullDescription sovereignCoreRelevance industries intendedUsers availabilityState lifecycleStatus storefrontVisibility serviceType hq"
-            ;;
-        SovereignCoreHelmMapping)
-            fields="apiVersion kind"
-            ;;
-        *)
-            echo "  ⚠️ unknown kind: $kind"
-            FOUND_ERRORS=1
-            return
-            ;;
-    esac
+    if      (kind == "CompanyProfile")           fields = "apiVersion kind slug displayName corporateHQ website"
+    else if (kind == "SoftwareListing")          fields = "apiVersion kind companyRef vendor product version shortDescription fullDescription sovereignCoreRelevance category industries intendedUsers availabilityState lifecycleStatus storefrontVisibility hq format airgapReady podSecurityStandard type repository"
+    else if (kind == "HardwareProfile")          fields = "apiVersion kind companyRef vendor product shortDescription fullDescription sovereignCoreRelevance category industries intendedUsers availabilityState lifecycleStatus storefrontVisibility hq capabilities"
+    else if (kind == "ModelListing")             fields = "apiVersion kind companyRef vendor product version shortDescription fullDescription sovereignCoreRelevance category industries intendedUsers availabilityState lifecycleStatus storefrontVisibility enabled license hq format weightsRepository servingEngine"
+    else if (kind == "ServiceProfile")           fields = "apiVersion kind companyRef name shortDescription fullDescription sovereignCoreRelevance industries intendedUsers availabilityState lifecycleStatus storefrontVisibility serviceType hq"
+    else if (kind == "SovereignCoreHelmMapping") fields = "apiVersion kind"
+    else { print "  ⚠️ unknown kind: " kind; exit 1 }
 
-    # Open-source community listings do not declare a vendor HQ
-    if echo "$meta_file" | grep -q "/open-source/"; then
-        fields="${fields// hq/}"
-    fi
+    n = split(fields, flist, " ")
+    for (j = 1; j <= n; j++) {
+        f = flist[j]
+        # Open-source community listings do not declare a vendor HQ
+        if (open_source && f == "hq") continue
+        if (!has(f)) {
+            print "  ❌ missing required field: " f; err = 1
+        } else if (f != "capabilities" && is_empty(f)) {
+            print "  ❌ required field present but empty: " f; err = 1
+        }
+    }
 
-    for field in $fields; do
-        if ! has_yaml_key "$field" "$meta_file"; then
-            echo "  ❌ missing required field: $field"
-            FOUND_ERRORS=1
-        elif [ "$field" != "capabilities" ] && is_yaml_key_empty "$field" "$meta_file"; then
-            echo "  ❌ required field present but empty: $field"
-            FOUND_ERRORS=1
-        fi
-    done
+    # Enum checks — mirror the constraints in the JSON schemas.
+    hq_enum = "USA|UK|France|Germany|India|Canada|Australia|Japan|Finland|Belgium"
+    if (kind == "ModelListing" || kind == "SoftwareListing" || kind == "HardwareProfile" || kind == "ServiceProfile") {
+        check_enum("hq", hq_enum)
+        check_enum("ultimateParentCompanyHQ", hq_enum)
+    } else if (kind == "CompanyProfile") {
+        check_enum("corporateHQ", hq_enum "|Global")
+        check_enum("ultimateParentCompanyHQ", hq_enum "|Global")
+    }
 
-    # Enum checks — mirror the constraints added to the five JSON schemas.
-    local hq_enum="USA|UK|France|Germany|India|Canada|Australia|Japan|Finland|Belgium"
-    local company_hq_enum="${hq_enum}|Global"
-    case "$kind" in
-        ModelListing|SoftwareListing|HardwareProfile|ServiceProfile)
-            check_enum_field "hq"                      "$meta_file" "$hq_enum"
-            check_enum_field "ultimateParentCompanyHQ"  "$meta_file" "$hq_enum"
-            ;;
-        CompanyProfile)
-            check_enum_field "corporateHQ"              "$meta_file" "$company_hq_enum"
-            check_enum_field "ultimateParentCompanyHQ"  "$meta_file" "$company_hq_enum"
-            ;;
-    esac
+    # Field pattern / naming convention checks
+    if (has("apiVersion") && unquote(raw("apiVersion")) != "" && unquote(raw("apiVersion")) != "sovereign-catalog.io/v1alpha1") {
+        print "  ❌ invalid apiVersion format: '" unquote(raw("apiVersion")) "' (expected: sovereign-catalog.io/v1alpha1)"; err = 1
+    }
+    check_pattern("slug", "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$", "(expected: lowercase alphanumeric and hyphens, e.g. 'nova-shield-tech')")
+    check_pattern("companyRef", "^companies/([a-z0-9][a-z0-9-]*[a-z0-9]|[a-z0-9])$", "(expected: 'companies/<slug>')")
+    check_pattern("lifecycleStatus", "^(draft|review|approved|deprecated|retired)$", "(expected: draft|review|approved|deprecated|retired)")
+    check_pattern("storefrontVisibility", "^(public|unlisted|private)$", "(expected: public|unlisted|private)")
+    check_pattern("availabilityState", "^(available_central_it|byop_ready|technical_assets_available|discoverable_only)$", "(expected: available_central_it|byop_ready|technical_assets_available|discoverable_only)")
+
+    exit err
 }
+AWK_EOF
 
 # Locate all metadata & profile YAML files in components and companies
 while IFS= read -r meta_file; do
     [ -z "$meta_file" ] && continue
     echo "🔍 Checking file: $meta_file"
 
-    if ! has_yaml_key "kind" "$meta_file"; then
-        echo "  ❌ missing required field: kind"
-        FOUND_ERRORS=1
-        continue
-    fi
+    open_source=0
+    case "$meta_file" in
+        */open-source/*) open_source=1 ;;
+    esac
 
-    kind=$(grep -E '^[[:space:]]*kind:' "$meta_file" | head -n 1 | cut -d: -f2- | tr -d ' "' | tr -d '\t')
-    check_required_fields "$meta_file" "$kind"
-    validate_field_patterns "$meta_file"
+    if ! awk -v open_source="$open_source" "$AWK_PROG" "$meta_file"; then
+        FOUND_ERRORS=1
+    fi
 done < <(find components companies \( -name "profile.yaml" -o \( -name "metadata.yaml" -not -path "*/open-source/*" \) -o -path "*/open-source/*/v*/metadata.yaml" \) -print 2>/dev/null)
 
 if [ "$FOUND_ERRORS" -eq 1 ]; then

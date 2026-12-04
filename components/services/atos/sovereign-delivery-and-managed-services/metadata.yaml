@@ -15,8 +15,8 @@ spec:
   serviceType: "ManagedOperations"
   additionalServiceTypes:
     - "SystemIntegration"
-  sovereignty:
-    corporateHQ: "France" # The PDF says only "Europe".
+  jurisdiction:
+    hq: "France" # The PDF says only "Europe".
     ultimateParentCompanyHQ: "France"
   links:
     productPageUrl: "https://www.atosgroup.com/"
