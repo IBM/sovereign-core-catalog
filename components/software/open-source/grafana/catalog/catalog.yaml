@@ -1,4 +1,4 @@
-name: Grafana OIDC IBM Verify
+name: Grafana with IBM Verify sign-in
 metadata:
   name: grafanaiamoidc-helm-git
   namespace: byop-broker
@@ -8,8 +8,8 @@ spec:
   repoURL: git@github.ibm.com:sovcore/sovcore-placeholder.git
   version: "1.0.0"
   catalogRegistration:
-    displayName: Grafana OIDC IBM Verify
-    description: Grafana observability platform with IBM Verify OAuth2 (PKCE) authentication and IAM proxy sidecar
+    displayName: Grafana with IBM Verify sign-in
+    description: Grafana observability platform with IBM Verify OAuth2 (PKCE) authentication and IAM proxy sidecar. Used as the working example in the federated RBAC golden pattern guide.
     plans:
       - id: standard
         name: Standard

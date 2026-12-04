@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
-  "title": "Grafana OIDC IBM Verify Instance Parameters",
-  "description": "Parameters for provisioning a Grafana OIDC IBM Verify instance",
+  "title": "Grafana with IBM Verify sign-in Instance Parameters",
+  "description": "Parameters for provisioning a Grafana with IBM Verify sign-in instance",
   "properties": {
     "clusterTarget": {
       "type": "string",
