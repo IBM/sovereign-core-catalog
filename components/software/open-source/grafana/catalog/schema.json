@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
-  "title": "Grafana with IBM Verify sign-in Instance Parameters",
-  "description": "Parameters for provisioning a Grafana with IBM Verify sign-in instance",
+  "title": "Grafana with Sovereign Core sign-in Instance Parameters",
+  "description": "Parameters for provisioning a Grafana with Sovereign Core sign-in instance",
   "properties": {
     "clusterTarget": {
       "type": "string",
