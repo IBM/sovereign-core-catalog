@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "title": "RabbitMQ Instance Parameters",
+  "description": "Parameters for provisioning a RabbitMQ message broker instance",
+  "properties": {
+    "clusterTarget":                    {"type": "string",  "description": "Target cluster name — must match an existing cluster in Sovereign Core", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "instanceName":                     {"type": "string",  "description": "Name of the Helm release and the primary resource name. Must be unique within the namespace.", "pattern": "^[a-z][a-z0-9-]*$"},
+    "namespace":                        {"type": "string",  "description": "Kubernetes namespace to deploy into", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "replicaCount":                     {"type": "integer", "description": "Number of RabbitMQ nodes. Values above 1 form a cluster and require peerDiscoveryK8sPlugin.enabled=true.", "default": 1},
+    "auth.password":                    {"type": "string",  "description": "Administrator password. Auto-generated if not provided. Ignored when auth.existingSecret is set.", "minLength": 8, "maxLength": 128},
+    "auth.existingSecret":              {"type": "string",  "description": "Name of a pre-existing Secret containing the administrator password and Erlang cookie. Preferred over inline values."},
+    "managementPlugin.enabled":         {"type": "boolean", "description": "Enable the management plugin (web UI and HTTP API)", "default": true},
+    "resources.requests.cpu":           {"type": "string",  "description": "CPU request for the RabbitMQ pod (Kubernetes quantity, e.g. 250m)"},
+    "resources.requests.memory":        {"type": "string",  "description": "Memory request for the RabbitMQ pod (Kubernetes quantity, e.g. 512Mi)"},
+    "resources.limits.cpu":             {"type": "string",  "description": "CPU limit for the RabbitMQ pod (Kubernetes quantity, e.g. 500m)"},
+    "resources.limits.memory":          {"type": "string",  "description": "Memory limit for the RabbitMQ pod (Kubernetes quantity, e.g. 1Gi)"},
+    "global.imageRegistry":             {"type": "string",  "description": "Override the image registry for all images; set to the internal Quay hostname when air-gapped"}
+  },
+  "required": ["clusterTarget", "namespace"]
+}

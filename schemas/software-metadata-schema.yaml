@@ -44,10 +44,10 @@ properties:
         description: "Legal entity name of the software vendor."
       product:
         type: string
-        description: "Product display name."
+        description: "Product display name. Also used as the display name of the BYOP template for imported products."
       shortDescription:
         type: string
-        description: "Short storefront summary for cards and carousel."
+        description: "Short storefront summary for cards and carousel. Also used as the description of the BYOP template for imported products."
       fullDescription:
         type: string
         description: "Longer product description for detail views."
@@ -56,7 +56,14 @@ properties:
         description: "Explanation of why this offering is relevant in sovereign or regulated environments."
       category:
         $ref: "https://sovereign-catalog.io/schemas/common-definitions/v1alpha1#/$defs/softwareCategory"
-        description: "Primary storefront category for this software offering."
+        description: "Primary storefront category for this software offering. Also used as the category of the BYOP template for imported products."
+      tags:
+        type: array
+        uniqueItems: true
+        maxItems: 5
+        items:
+          type: string
+        description: "Free-form keywords for search and filtering (maximum 5). Also used as the tags of the BYOP template for imported products."
       industries:
         type: array
         items:
@@ -234,15 +241,15 @@ properties:
           docsUrl:
             type: string
             format: uri
-            description: "Public product documentation URL."
+            description: "Public product documentation URL. Used as the support URL of the BYOP template for imported products; falls back to productPageUrl when absent."
           productPageUrl:
             type: string
             format: uri
-            description: "Canonical public product page URL."
+            description: "Canonical public product page URL. Used as the marketing URL of the BYOP template for imported products."
         additionalProperties: false
       catalog:
         type: object
-        description: "BYOP import settings read by scripts/import.sh. Optional; only for products imported into the platform."
+        description: "BYOP import settings read by scripts/import.sh. Optional; only for products imported into the platform. Imported products also need a schema.json next to metadata.yaml. Display fields (name, description, category, tags, URLs) come from metadata.* and spec.links, not from here."
         required:
           - sourceType
           - name
@@ -305,5 +312,8 @@ properties:
     then:
       required:
         - jurisdiction
+    dependentRequired:
+      catalog:
+        - links
     additionalProperties: false
 additionalProperties: false

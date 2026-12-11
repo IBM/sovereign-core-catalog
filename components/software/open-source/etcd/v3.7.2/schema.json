@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "title": "etcd Instance Parameters",
+  "description": "Parameters for provisioning an etcd key-value store instance",
+  "properties": {
+    "clusterTarget":                    {"type": "string",  "description": "Target cluster name — must match an existing cluster in Sovereign Core", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "instanceName":                     {"type": "string",  "description": "Name of the Helm release and the primary resource name. Must be unique within the namespace.", "pattern": "^[a-z][a-z0-9-]*$"},
+    "namespace":                        {"type": "string",  "description": "Kubernetes namespace to deploy into", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "replicaCount":                     {"type": "integer", "description": "Number of etcd members. Use an odd number (1, 3 or 5) to keep a quorum.", "default": 3},
+    "auth.enabled":                     {"type": "boolean", "description": "Enable client-to-server TLS authentication. Requires auth.existingSecret with the client certificates.", "default": false},
+    "auth.existingSecret":              {"type": "string",  "description": "Name of a pre-existing Secret containing the client certificates"},
+    "resources.requests.cpu":           {"type": "string",  "description": "CPU request for each etcd pod (Kubernetes quantity, e.g. 100m)"},
+    "resources.requests.memory":        {"type": "string",  "description": "Memory request for each etcd pod (Kubernetes quantity, e.g. 256Mi)"},
+    "resources.limits.cpu":             {"type": "string",  "description": "CPU limit for each etcd pod (Kubernetes quantity, e.g. 500m)"},
+    "resources.limits.memory":          {"type": "string",  "description": "Memory limit for each etcd pod (Kubernetes quantity, e.g. 512Mi)"},
+    "global.imageRegistry":             {"type": "string",  "description": "Override the image registry for all images; set to the internal Quay hostname when air-gapped"}
+  },
+  "required": ["clusterTarget", "namespace"]
+}

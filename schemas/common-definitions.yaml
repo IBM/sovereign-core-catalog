@@ -101,11 +101,14 @@ $defs:
     enum:
       - ai
       - data
+      - database
       - security
       - observability
       - application_platform
       - automation
       - infrastructure
+      - aitools
+      - application
     description: "Primary storefront category for software listings."
 
   modelCategory:

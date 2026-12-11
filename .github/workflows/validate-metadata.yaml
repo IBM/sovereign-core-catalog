@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'components/**/*.yaml'
+      - 'components/**/*.json'
       - 'companies/**/*.yaml'
       - 'schemas/**/*.yaml'
 
@@ -60,6 +61,19 @@ jobs:
           for file in $(find companies -name 'profile.yaml' 2>/dev/null); do
             echo "Validating $file"
             ajv validate -r schemas/common-definitions.yaml -s schemas/company-profile-schema.yaml -d "$file" --spec=draft2020 -c ajv-formats || exit 1
+          done
+
+      - name: Check provisioning schema.json for open-source products
+        run: |
+          # An open-source version folder whose metadata.yaml has a spec.catalog block is imported by
+          # scripts/import.sh, which requires schema.json next to metadata.yaml.
+          for file in $(find components/software/open-source -name 'metadata.yaml' 2>/dev/null); do
+            if grep -q '^  catalog:' "$file"; then
+              schema="$(dirname "$file")/schema.json"
+              echo "Checking $schema"
+              [ -s "$schema" ] || { echo "ERROR: $schema is missing or empty"; exit 1; }
+              jq empty "$schema" || { echo "ERROR: $schema is not valid JSON"; exit 1; }
+            fi
           done
 
       - name: Validate SovereignCoreHelmMapping files

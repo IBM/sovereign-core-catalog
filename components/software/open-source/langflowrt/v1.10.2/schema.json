@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "title": "Langflow Runtime Instance Parameters",
+  "description": "Parameters for provisioning a Langflow backend-only runtime instance. The chart has no built-in credential values; credentials and the database URL are passed via the env array. The health probe path is /api/v1/version.",
+  "properties": {
+    "clusterTarget":                                {"type": "string",  "description": "Target cluster name — must match an existing cluster in Sovereign Core", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "instanceName":                                 {"type": "string",  "description": "Name of the Helm release and the primary resource name. Must be unique within the namespace.", "pattern": "^[a-z][a-z0-9-]*$"},
+    "namespace":                                    {"type": "string",  "description": "Kubernetes namespace to deploy into", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "replicaCount":                                 {"type": "integer", "description": "Number of Langflow runtime replicas", "default": 1},
+    "image.repository":                             {"type": "string",  "description": "Full image repository path for the Langflow runtime, including registry and path. Required when the cluster cannot reach docker.io."},
+    "resources.requests.cpu":                       {"type": "string",  "description": "CPU request for the runtime pod (Kubernetes quantity, e.g. 300m)"},
+    "resources.requests.memory":                    {"type": "string",  "description": "Memory request for the runtime pod (Kubernetes quantity, e.g. 1Gi)"},
+    "resources.limits.cpu":                         {"type": "string",  "description": "CPU limit for the runtime pod (Kubernetes quantity, e.g. 500m)"},
+    "resources.limits.memory":                      {"type": "string",  "description": "Memory limit for the runtime pod (Kubernetes quantity, e.g. 2Gi)"},
+    "env":                                          {"type": "array",   "description": "List of environment variable objects ({ name, value }) injected into the runtime container. Use this to pass LANGFLOW_SUPERUSER, LANGFLOW_SUPERUSER_PASSWORD, LANGFLOW_AUTO_LOGIN, LANGFLOW_SECRET_KEY, LANGFLOW_DATABASE_URL, LANGFLOW_ALEMBIC_LOG_FILE, and LANGFLOW_UPDATE_STARTER_PROJECTS.", "items": {"type": "object", "properties": {"name": {"type": "string"}, "value": {"type": "string"}}, "required": ["name", "value"]}, "default": []},
+    "livenessProbe.httpGet.path":                   {"type": "string",  "description": "HTTP path for the liveness probe. The Langflow runtime health endpoint is /api/v1/version.", "default": "/api/v1/version"},
+    "livenessProbe.initialDelaySeconds":            {"type": "integer", "description": "Seconds to wait before starting the liveness probe", "default": 120},
+    "livenessProbe.timeoutSeconds":                 {"type": "integer", "description": "Liveness probe timeout in seconds", "default": 10},
+    "livenessProbe.failureThreshold":               {"type": "integer", "description": "Consecutive liveness probe failures before the container is restarted", "default": 10},
+    "livenessProbe.periodSeconds":                  {"type": "integer", "description": "How often (in seconds) to perform the liveness probe", "default": 10},
+    "readinessProbe.httpGet.path":                  {"type": "string",  "description": "HTTP path for the readiness probe. The Langflow runtime health endpoint is /api/v1/version.", "default": "/api/v1/version"},
+    "readinessProbe.initialDelaySeconds":           {"type": "integer", "description": "Seconds to wait before starting the readiness probe", "default": 120},
+    "readinessProbe.timeoutSeconds":                {"type": "integer", "description": "Readiness probe timeout in seconds", "default": 10},
+    "readinessProbe.failureThreshold":              {"type": "integer", "description": "Consecutive readiness probe failures before the pod is removed from service endpoints", "default": 10},
+    "readinessProbe.periodSeconds":                 {"type": "integer", "description": "How often (in seconds) to perform the readiness probe", "default": 10}
+  },
+  "required": ["clusterTarget", "namespace"]
+}

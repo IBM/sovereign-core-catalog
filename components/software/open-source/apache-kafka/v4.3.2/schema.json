@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "title": "Apache Kafka Instance Parameters",
+  "description": "Parameters for provisioning an Apache Kafka distributed event-streaming instance",
+  "properties": {
+    "clusterTarget":                    {"type": "string",  "description": "Target cluster name — must match an existing cluster in Sovereign Core", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "instanceName":                     {"type": "string",  "description": "Name of the Helm release and the primary resource name. Must be unique within the namespace.", "pattern": "^[a-z][a-z0-9-]*$"},
+    "namespace":                        {"type": "string",  "description": "Kubernetes namespace to deploy into", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "replicaCount":                     {"type": "integer", "description": "Number of Kafka KRaft nodes (each acts as controller and broker). Use 3 or more for production; lower the kafkaConfig replication factors when using fewer.", "default": 3},
+    "auth.clientPassword":              {"type": "string",  "description": "Password of the SASL client user. Auto-generated if not provided. Ignored when auth.existingSecret is set.", "minLength": 8, "maxLength": 128},
+    "auth.existingSecret":              {"type": "string",  "description": "Name of a pre-existing Secret containing the SASL credentials. Preferred over inline passwords."},
+    "persistence.enabled":              {"type": "boolean", "description": "Enable persistent storage", "default": true},
+    "resources.requests.cpu":           {"type": "string",  "description": "CPU request for each Kafka pod (Kubernetes quantity, e.g. 500m)"},
+    "resources.requests.memory":        {"type": "string",  "description": "Memory request for each Kafka pod (Kubernetes quantity, e.g. 1536Mi)"},
+    "resources.limits.cpu":             {"type": "string",  "description": "CPU limit for each Kafka pod (Kubernetes quantity, e.g. 1)"},
+    "resources.limits.memory":          {"type": "string",  "description": "Memory limit for each Kafka pod (Kubernetes quantity, e.g. 2Gi)"},
+    "global.imageRegistry":             {"type": "string",  "description": "Override the image registry for all images; set to the internal Quay hostname when air-gapped"}
+  },
+  "required": ["clusterTarget", "namespace"]
+}
