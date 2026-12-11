@@ -1,5 +1,4 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "title": "Grafana OIDC IBM Verify Instance Parameters",
   "description": "Parameters for provisioning a Grafana OIDC IBM Verify instance",
@@ -18,8 +17,7 @@
     "replicaCount": {
       "type": "integer",
       "description": "Replicas",
-      "default": 1,
-      "minimum": 1
+      "default": 1
     },
     "admin.user": {
       "type": "string",
@@ -28,8 +26,7 @@
     },
     "admin.password": {
       "type": "string",
-      "description": "Admin password",
-      "default": ""
+      "description": "Admin password"
     },
     "route.enabled": {
       "type": "boolean",
@@ -38,8 +35,7 @@
     },
     "route.host": {
       "type": "string",
-      "description": "Route hostname",
-      "default": ""
+      "description": "Route hostname"
     },
     "route.tls.termination": {
       "type": "string",
@@ -58,43 +54,35 @@
     },
     "persistence.storageClass": {
       "type": "string",
-      "description": "Storage class",
-      "default": ""
+      "description": "Storage class"
     },
     "iamProxy.iamBaseUrl": {
       "type": "string",
-      "description": "IAM base URL",
-      "default": ""
+      "description": "IAM base URL"
     },
     "config.server.rootUrl": {
       "type": "string",
-      "description": "Grafana root URL",
-      "default": ""
+      "description": "Grafana root URL"
     },
     "config.auth.genericOAuth.authUrl": {
       "type": "string",
-      "description": "OAuth auth URL",
-      "default": ""
+      "description": "OAuth auth URL"
     },
     "config.auth.genericOAuth.tokenUrl": {
       "type": "string",
-      "description": "OAuth token URL",
-      "default": ""
+      "description": "OAuth token URL"
     },
     "config.auth.genericOAuth.redirectUri": {
       "type": "string",
-      "description": "OAuth redirect URI",
-      "default": ""
+      "description": "OAuth redirect URI"
     },
     "config.auth.genericOAuth.clientId": {
       "type": "string",
-      "description": "OAuth client ID",
-      "default": ""
+      "description": "OAuth client ID"
     },
     "config.auth.genericOAuth.clientSecret": {
       "type": "string",
-      "description": "OAuth client secret",
-      "default": ""
+      "description": "OAuth client secret"
     }
   },
   "required": [
