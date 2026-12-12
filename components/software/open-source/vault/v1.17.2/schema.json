@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "title": "HashiCorp Vault Instance Parameters",
+  "description": "Parameters for provisioning a HashiCorp Vault secrets management instance",
+  "properties": {
+    "clusterTarget":                        {"type": "string",  "description": "Target cluster name — must match an existing cluster in Sovereign Core", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "instanceName":                         {"type": "string",  "description": "Name of the Helm release and the primary resource name. Must be unique within the namespace.", "pattern": "^[a-z][a-z0-9-]*$"},
+    "namespace":                            {"type": "string",  "description": "Kubernetes namespace to deploy into", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "injector.enabled":                     {"type": "boolean", "description": "Enable the Vault Agent Injector sidecar controller. Disable for a minimal install that does not use sidecar injection.", "default": false},
+    "server.ha.enabled":                    {"type": "boolean", "description": "Enable Vault HA mode backed by the integrated Raft storage engine", "default": true},
+    "server.ha.replicas":                   {"type": "integer", "description": "Number of Vault server pods in HA mode", "default": 3},
+    "server.ha.raft.enabled":               {"type": "boolean", "description": "Use Raft as the HA storage backend. Must be true when server.ha.enabled is true and no external storage backend is configured.", "default": true},
+    "server.resources.requests.cpu":        {"type": "string",  "description": "CPU request for Vault server pods (Kubernetes quantity, e.g. 100m)"},
+    "server.resources.requests.memory":     {"type": "string",  "description": "Memory request for Vault server pods (Kubernetes quantity, e.g. 256Mi)"},
+    "server.resources.limits.cpu":          {"type": "string",  "description": "CPU limit for Vault server pods (Kubernetes quantity, e.g. 500m)"},
+    "server.resources.limits.memory":       {"type": "string",  "description": "Memory limit for Vault server pods (Kubernetes quantity, e.g. 512Mi)"}
+  },
+  "required": ["clusterTarget", "namespace"]
+}

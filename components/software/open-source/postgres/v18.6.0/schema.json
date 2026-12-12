@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "title": "PostgreSQL Instance Parameters",
+  "description": "Parameters for provisioning a PostgreSQL database instance",
+  "properties": {
+    "clusterTarget":                    {"type": "string",  "description": "Target cluster name — must match an existing cluster in Sovereign Core", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "instanceName":                     {"type": "string",  "description": "Name of the Helm release and the primary resource name. Must be unique within the namespace.", "pattern": "^[a-z][a-z0-9-]*$"},
+    "namespace":                        {"type": "string",  "description": "Kubernetes namespace to deploy into", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "replicaCount":                     {"type": "integer", "description": "Number of PostgreSQL pods. Values above 1 require replication.enabled=true.", "default": 1},
+    "auth.username":                    {"type": "string",  "description": "Name of a custom superuser to create at initialisation (a database with the same name is also created)", "pattern": "^[a-z_][a-z0-9_]*$"},
+    "auth.password":                    {"type": "string",  "description": "Password for the custom user. Auto-generated if not provided. Ignored when auth.existingSecret is set.", "minLength": 8, "maxLength": 128},
+    "auth.database":                    {"type": "string",  "description": "Name of the default database to create at initialisation", "pattern": "^[a-z_][a-z0-9_]*$"},
+    "auth.existingSecret":              {"type": "string",  "description": "Name of a pre-existing Secret containing the PostgreSQL credentials. Preferred over inline passwords."},
+    "auth.secretKeys.adminPasswordKey": {"type": "string",  "description": "Key inside the Secret referenced by auth.existingSecret that holds the admin password", "default": "postgres-password"},
+    "persistence.enabled":              {"type": "boolean", "description": "Enable persistent storage", "default": true},
+    "persistence.size":                 {"type": "string",  "description": "PVC size (Kubernetes quantity, e.g. 8Gi)", "default": "8Gi"},
+    "persistence.storageClass":         {"type": "string",  "description": "StorageClass for the PVC; leave empty to use the cluster default"},
+    "resources.requests.cpu":           {"type": "string",  "description": "CPU request for the PostgreSQL pod (Kubernetes quantity, e.g. 250m)"},
+    "resources.requests.memory":        {"type": "string",  "description": "Memory request for the PostgreSQL pod (Kubernetes quantity, e.g. 256Mi)"},
+    "resources.limits.cpu":             {"type": "string",  "description": "CPU limit for the PostgreSQL pod (Kubernetes quantity, e.g. 500m)"},
+    "resources.limits.memory":          {"type": "string",  "description": "Memory limit for the PostgreSQL pod (Kubernetes quantity, e.g. 512Mi)"},
+    "global.imageRegistry":             {"type": "string",  "description": "Override the image registry for all images; set to the internal Quay hostname when air-gapped"}
+  },
+  "required": ["clusterTarget", "namespace"]
+}

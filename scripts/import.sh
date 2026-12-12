@@ -12,12 +12,10 @@
 #
 # Product directory layout expected in the catalog repo:
 #   <product>/
-#     catalog/
-#       catalog.yaml, schema.json, metrics.json
-#     template/
-#       values.yaml.tmpl
 #     vX.X.X/
-#       metadata.yaml
+#       metadata.yaml   import settings (spec.catalog) and listing fields
+#                       (metadata.product/shortDescription/category/tags, spec.links)
+#       schema.json     provisioning parameters schema
 #
 # If [vX.X.X] is omitted the latest version folder is selected automatically.
 #
@@ -132,14 +130,7 @@ if [[ "$STEP1_CLONE_CATALOG_ARTIFACTS" == "false" ]]; then
   # When skipping, PRODUCT_DIR must point to a local product checkout.
   # Set PRODUCT_DIR in import.env or on the command line.
   [[ -z "${PRODUCT_DIR:-}" ]] && { echo "ERROR: STEP1_CLONE_CATALOG_ARTIFACTS=false requires PRODUCT_DIR to be set"; exit 1; }
-  METADATA_FILE="${PRODUCT_DIR}/catalog/metadata.yaml"
-  [[ -f "$METADATA_FILE" ]] || { echo "ERROR: catalog/metadata.yaml not found in ${PRODUCT_DIR}"; exit 1; }
-  SOURCE_TYPE=$(yq '.sourceType' "$METADATA_FILE")
-  SOURCE_REPO=$(yq '.sourceRepo // ""' "$METADATA_FILE")
-  PRODUCT_ID=$(yq '.name' "$METADATA_FILE")
-  TARGET_TYPE=$(yq '.targetType // ""' "$METADATA_FILE")
-  [[ -z "$TARGET_TYPE" ]] && TARGET_TYPE="$SOURCE_TYPE"
-  echo "    sourceType=${SOURCE_TYPE}  targetType=${TARGET_TYPE}  productId=${PRODUCT_ID}"
+  [[ -d "$PRODUCT_DIR" ]] || { echo "ERROR: PRODUCT_DIR '${PRODUCT_DIR}' does not exist"; exit 1; }
 else
 echo "==> Step 1: Cloning product directory '${PRODUCT_NAME}' from external catalog"
 
@@ -148,7 +139,7 @@ CLONE_DIR="${WORK_DIR}/storefront"
 # Inject token into catalog repo URL if PRODUCT_SOURCE_TOKEN is set
 EXT_CATALOG_CLONE_URL="$EXT_CATALOG_REPO"
 if [[ -n "${PRODUCT_SOURCE_TOKEN:-}" ]]; then
-  EXT_CATALOG_CLONE_URL=$(echo "$EXT_CATALOG_REPO" | sed "s|https://|https://${PRODUCT_SOURCE_TOKEN}@|")
+  EXT_CATALOG_CLONE_URL=$(echo "$EXT_CATALOG_REPO" | sed "s|https://|https://${PRODUCT_SOURCE_TOKEN}:x-oauth-basic@|")
 fi
 
 git clone --no-checkout --depth=1 --branch "$EXT_CATALOG_BRANCH" "$EXT_CATALOG_CLONE_URL" "$CLONE_DIR"
@@ -158,13 +149,14 @@ git -C "$CLONE_DIR" sparse-checkout init --cone
 PRODUCT_PATH="${PRODUCT_NAME}"
 [[ -n "$EXT_CATALOG_PREFIX" ]] && PRODUCT_PATH="${EXT_CATALOG_PREFIX}/${PRODUCT_NAME}"
 
-# Sparse-checkout: always fetch the full product tree so cone mode includes
-# catalog/, template/, and all vX.X.X/ subdirectories in one pass.
+# Sparse-checkout: fetch the full product tree so cone mode includes
+# all vX.X.X/ subdirectories in one pass.
 git -C "$CLONE_DIR" sparse-checkout set "$PRODUCT_PATH"
 git -C "$CLONE_DIR" checkout
 
 PRODUCT_DIR="${CLONE_DIR}/${PRODUCT_PATH}"
 [[ -d "$PRODUCT_DIR" ]] || { echo "ERROR: product directory '${PRODUCT_PATH}' not found in external catalog repo"; exit 1; }
+fi
 
 # Resolve version — use the supplied argument or pick the highest vX.X.X folder
 if [[ -z "$PRODUCT_VERSION" ]]; then
@@ -183,7 +175,7 @@ fi
 METADATA_FILE="${PRODUCT_DIR}/${PRODUCT_VERSION}/metadata.yaml"
 [[ -f "$METADATA_FILE" ]] || { echo "ERROR: ${PRODUCT_VERSION}/metadata.yaml not found in ${PRODUCT_DIR}"; exit 1; }
 
-# Read metadata — lives in catalog/metadata.yaml
+# Import settings — spec.catalog in <vX.X.X>/metadata.yaml
 SOURCE_TYPE=$(yq '.spec.catalog.sourceType' "$METADATA_FILE")
 SOURCE_REPO=$(yq '.spec.catalog.sourceRepo // ""' "$METADATA_FILE")
 PRODUCT_ID=$(yq '.spec.catalog.name' "$METADATA_FILE")
@@ -192,7 +184,6 @@ TARGET_TYPE=$(yq '.spec.catalog.targetType // ""' "$METADATA_FILE")
 [[ -z "$TARGET_TYPE" ]] && TARGET_TYPE="$SOURCE_TYPE"
 
 echo "    version=${PRODUCT_VERSION}  sourceType=${SOURCE_TYPE}  targetType=${TARGET_TYPE}  productId=${PRODUCT_ID}"
-fi
 
 # ---------------------------------------------------------------------------
 # Step 2 — Acquire chart source into CHART_SRC (local directory)
@@ -212,16 +203,32 @@ elif [[ "$SOURCE_TYPE" == "helm-registry" ]]; then
   CHART_DIR="${WORK_DIR}/chart"
   mkdir -p "$CHART_DIR"
 
-  # Login to source registry if credentials provided
-  if [[ -n "${PRODUCT_SOURCE_KEY:-}" ]]; then
+  # Login to source registry if credentials provided (OCI only)
+  if [[ -n "${PRODUCT_SOURCE_KEY:-}" ]] && [[ "$SOURCE_REPO" == oci://* ]]; then
     SOURCE_REGISTRY=$(echo "$SOURCE_REPO" | sed 's|oci://||' | cut -d'/' -f1)
     helm registry login "$SOURCE_REGISTRY" \
       --username "${PRODUCT_SOURCE_KEY%%:*}" \
       --password "${PRODUCT_SOURCE_KEY##*:}" 2>/dev/null || true
   fi
 
-  helm pull "$SOURCE_REPO" --untar --untardir "$CHART_DIR" --insecure-skip-tls-verify || \
-    { echo "ERROR: helm pull failed from ${SOURCE_REPO}"; exit 1; }
+  # OCI repos: helm pull oci://host/path
+  # HTTP repos (https://): helm pull <chart-name> --repo <url>
+  if [[ "$SOURCE_REPO" == oci://* ]]; then
+    helm pull "$SOURCE_REPO" --untar --untardir "$CHART_DIR" || \
+      { echo "ERROR: helm pull failed from ${SOURCE_REPO}"; exit 1; }
+  elif [[ "$SOURCE_REPO" == https://* || "$SOURCE_REPO" == http://* ]]; then
+    # chartName is the actual Helm chart name (may differ from name which must be IAM-safe [a-z])
+    SOURCE_CHART_NAME=$(yq '.spec.catalog.chartName // .spec.catalog.name' "$METADATA_FILE")
+    SOURCE_VERSION=$(yq '.spec.catalog.chartVersion // ""' "$METADATA_FILE")
+    VERSION_FLAG=""
+    [[ -n "$SOURCE_VERSION" ]] && VERSION_FLAG="--version ${SOURCE_VERSION}"
+    # shellcheck disable=SC2086
+    helm pull "$SOURCE_CHART_NAME" --repo "$SOURCE_REPO" --untar --untardir "$CHART_DIR" $VERSION_FLAG || \
+      { echo "ERROR: helm pull failed from ${SOURCE_REPO}"; exit 1; }
+  else
+    echo "ERROR: sourceRepo '${SOURCE_REPO}' must start with oci://, https://, or http://"
+    exit 1
+  fi
 
   # Find root application Chart.yaml, avoiding dependency library charts (e.g., charts/common)
   CHART_YAML=""
@@ -250,7 +257,7 @@ elif [[ "$SOURCE_TYPE" == "helm-git" ]]; then
     # Inject token into URL if PRODUCT_SOURCE_TOKEN is set
     CHART_CLONE_URL="$SOURCE_REPO"
     if [[ -n "${PRODUCT_SOURCE_TOKEN:-}" ]]; then
-      CHART_CLONE_URL=$(echo "$SOURCE_REPO" | sed "s|https://|https://${PRODUCT_SOURCE_TOKEN}@|")
+      CHART_CLONE_URL=$(echo "$SOURCE_REPO" | sed "s|https://|https://${PRODUCT_SOURCE_TOKEN}:x-oauth-basic@|")
     fi
 
     git clone --no-checkout --depth=1 --branch "$SOURCE_BRANCH" "$CHART_CLONE_URL" "$CHART_CLONE"
@@ -328,7 +335,7 @@ elif [[ "$TARGET_TYPE" == "helm-git" ]]; then
     echo "    [DRY RUN] git push HEAD:${TARGET_BRANCH}"
   else
     TARGET_CLONE="${WORK_DIR}/target"
-    TARGET_CLONE_URL=$(echo "$TARGET_REPO" | sed "s|https://|https://${TARGET_TOKEN}@|")
+    TARGET_CLONE_URL=$(echo "$TARGET_REPO" | sed "s|https://|https://${TARGET_TOKEN}:x-oauth-basic@|")
 
     git clone --depth=1 --branch "$TARGET_BRANCH" "$TARGET_CLONE_URL" "$TARGET_CLONE"
 
@@ -384,10 +391,13 @@ for (( idx=0; idx<IMAGE_COUNT; idx++ )); do
 
   if [[ "$DRY_RUN" == "true" ]]; then
     # shellcheck disable=SC2086
-    echo "    [DRY RUN] skopeo copy --all ${SRC_CREDS} --dest-tls-verify=false docker://${SRC_IMAGE} docker://${DEST_IMAGE}"
+    echo "    [DRY RUN] skopeo copy --override-os linux --override-arch amd64 --retry-times 3 ${SRC_CREDS} --dest-tls-verify=false docker://${SRC_IMAGE} docker://${DEST_IMAGE}"
   else
     # shellcheck disable=SC2086
-    skopeo copy --all \
+    skopeo copy \
+      --override-os linux \
+      --override-arch amd64 \
+      --retry-times 3 \
       $SRC_CREDS \
       --dest-tls-verify=false \
       "docker://${SRC_IMAGE}" \
@@ -404,15 +414,15 @@ if [[ "$STEP5_CREATE_BYOP_TEMPLATE" == "false" ]]; then
 else
 echo "==> Step 5: Creating BYOPTemplate CR"
 
-# Encode schema from catalog/schema.json
-SCHEMA_FILE="${PRODUCT_DIR}/catalog/schema.json"
-[[ -f "$SCHEMA_FILE" && -s "$SCHEMA_FILE" ]] || { echo "ERROR: catalog/schema.json not found or empty in ${PRODUCT_DIR}"; exit 1; }
+# Encode schema from <vX.X.X>/schema.json
+SCHEMA_FILE="${PRODUCT_DIR}/${PRODUCT_VERSION}/schema.json"
+[[ -f "$SCHEMA_FILE" && -s "$SCHEMA_FILE" ]] || { echo "ERROR: ${PRODUCT_VERSION}/schema.json not found or empty in ${PRODUCT_DIR}"; exit 1; }
 REGISTRATION_SCHEMA=$(base64 -i "$SCHEMA_FILE" | tr -d '\n')
 
 # Build imageMirrors block from metadata.yaml (destination field = canonical chart path)
 IMAGE_MIRRORS=""
 for (( idx=0; idx<IMAGE_COUNT; idx++ )); do
-  DEST_LINE=$(yq ".images[${idx}].destination" "$METADATA_FILE")
+  DEST_LINE=$(yq ".spec.catalog.images[${idx}].destination" "$METADATA_FILE")
   REGISTRY=$(echo "$DEST_LINE" | cut -d'/' -f1)
   REMAINDER=$(echo "$DEST_LINE" | cut -d'/' -f2-)
   REPO_NO_TAG=$(echo "$REMAINDER" | cut -d':' -f1)
@@ -424,14 +434,23 @@ for (( idx=0; idx<IMAGE_COUNT; idx++ )); do
     mirrorByDigest: true"
 done
 
-# Read catalog fields from catalog/catalog.yaml
-CATALOG_FILE="${PRODUCT_DIR}/catalog/catalog.yaml"
-[[ -f "$CATALOG_FILE" ]] || { echo "ERROR: catalog/catalog.yaml not found in ${PRODUCT_DIR}"; exit 1; }
-DISPLAY_NAME=$(yq '.display_name' "$CATALOG_FILE")
-DESCRIPTION=$(yq '.description'   "$CATALOG_FILE")
-CATEGORY=$(yq '.category // "other"' "$CATALOG_FILE")
-SUPPORT_URL=$(yq '.support_url'   "$CATALOG_FILE")
-MARKETING_URL=$(yq '.marketing_url' "$CATALOG_FILE")
+# Read listing fields from <vX.X.X>/metadata.yaml
+#   displayName  <- metadata.product
+#   description  <- metadata.shortDescription
+#   category     <- metadata.category
+#   tags         <- metadata.tags (optional)
+#   supportUrl   <- spec.links.docsUrl, falling back to spec.links.productPageUrl
+#   marketingUrl <- spec.links.productPageUrl
+for field in .metadata.product .metadata.shortDescription .metadata.category .spec.links.productPageUrl; do
+  [[ -n "$(yq "${field} // \"\"" "$METADATA_FILE")" ]] || { echo "ERROR: ${field} is required in ${PRODUCT_VERSION}/metadata.yaml"; exit 1; }
+done
+# @json emits double-quoted scalars (valid YAML), so ':' and quotes in the text cannot break the CR
+DISPLAY_NAME=$(yq '.metadata.product | @json' "$METADATA_FILE")
+DESCRIPTION=$(yq '.metadata.shortDescription | @json' "$METADATA_FILE")
+CATEGORY=$(yq '.metadata.category | @json' "$METADATA_FILE")
+TAGS=$(yq '(.metadata.tags // []) | @json' "$METADATA_FILE")
+SUPPORT_URL=$(yq '(.spec.links.docsUrl // .spec.links.productPageUrl) | @json' "$METADATA_FILE")
+MARKETING_URL=$(yq '.spec.links.productPageUrl | @json' "$METADATA_FILE")
 
 CR_NAME="${PRODUCT_ID}-${SOURCE_TYPE}"
 BYOP_NAMESPACE="byop-service-broker"
@@ -462,7 +481,7 @@ ${SOURCE_FIELDS}
     displayName: ${DISPLAY_NAME}
     description: ${DESCRIPTION}
     category: ${CATEGORY}
-    tags: [$(yq '(.tags // []) | join(", ")' "$CATALOG_FILE")]
+    tags: ${TAGS}
     supportUrl: ${SUPPORT_URL}
     marketingUrl: ${MARKETING_URL}
   imageMirrors:${IMAGE_MIRRORS}

@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "title": "Langflow Instance Parameters",
+  "description": "Parameters for provisioning a Langflow IDE instance. Credentials must be nested under langflow.backend — top-level credential keys are silently ignored by the chart.",
+  "properties": {
+    "clusterTarget":                                    {"type": "string",  "description": "Target cluster name — must match an existing cluster in Sovereign Core", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "instanceName":                                     {"type": "string",  "description": "Name of the Helm release and the primary resource name. Must be unique within the namespace.", "pattern": "^[a-z][a-z0-9-]*$"},
+    "namespace":                                        {"type": "string",  "description": "Kubernetes namespace to deploy into", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "langflow.backend.autoLogin":                       {"type": "boolean", "description": "When false, the chart injects LANGFLOW_SUPERUSER and LANGFLOW_SUPERUSER_PASSWORD into the backend container. Must be false to enable authentication.", "default": false},
+    "langflow.backend.superuser":                       {"type": "string",  "description": "Superuser email/username for the Langflow backend (e.g. admin@langflow.io). Only read by the chart when langflow.backend.autoLogin is false.", "default": "admin@langflow.io"},
+    "langflow.backend.superuserPassword":               {"type": "string",  "description": "Superuser password. Only read by the chart when langflow.backend.autoLogin is false.", "minLength": 8, "maxLength": 128},
+    "langflow.backend.secretKey":                       {"type": "string",  "description": "Secret key used to sign tokens and encrypt sensitive data. Must be at least 32 characters. Generate with: openssl rand -hex 32", "minLength": 32, "maxLength": 256},
+    "langflow.backend.image.repository":                {"type": "string",  "description": "Full image repository path for the Langflow backend, including registry and path. Required when the cluster cannot reach docker.io."},
+    "langflow.backend.resources.requests.cpu":          {"type": "string",  "description": "CPU request for the backend pod (Kubernetes quantity, e.g. 200m)"},
+    "langflow.backend.resources.requests.memory":       {"type": "string",  "description": "Memory request for the backend pod (Kubernetes quantity, e.g. 1Gi)"},
+    "langflow.backend.resources.limits.cpu":            {"type": "string",  "description": "CPU limit for the backend pod (Kubernetes quantity, e.g. 400m)"},
+    "langflow.backend.resources.limits.memory":         {"type": "string",  "description": "Memory limit for the backend pod (Kubernetes quantity, e.g. 2Gi)"},
+    "langflow.backend.probe.initialDelaySeconds":       {"type": "integer", "description": "Number of seconds to wait before starting liveness/readiness probes on the backend. The backend takes ~60–90 s to start on minimal resources.", "default": 120},
+    "langflow.backend.probe.timeoutSeconds":            {"type": "integer", "description": "Probe timeout in seconds", "default": 10},
+    "langflow.backend.probe.failureThreshold":          {"type": "integer", "description": "Number of consecutive probe failures before the container is restarted", "default": 10},
+    "langflow.backend.probe.periodSeconds":             {"type": "integer", "description": "How often (in seconds) to perform the probe", "default": 10},
+    "langflow.frontend.image.repository":               {"type": "string",  "description": "Full image repository path for the Langflow frontend, including registry and path. Required when the cluster cannot reach docker.io."},
+    "langflow.frontend.resources.requests.cpu":         {"type": "string",  "description": "CPU request for the frontend pod (Kubernetes quantity, e.g. 100m)"},
+    "langflow.frontend.resources.requests.memory":      {"type": "string",  "description": "Memory request for the frontend pod (Kubernetes quantity, e.g. 128Mi)"},
+    "langflow.frontend.resources.limits.cpu":           {"type": "string",  "description": "CPU limit for the frontend pod (Kubernetes quantity, e.g. 200m)"},
+    "langflow.frontend.resources.limits.memory":        {"type": "string",  "description": "Memory limit for the frontend pod (Kubernetes quantity, e.g. 512Mi)"}
+  },
+  "required": ["clusterTarget", "namespace"]
+}

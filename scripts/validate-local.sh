@@ -144,6 +144,18 @@ while IFS= read -r meta_file; do
     fi
 done < <(find components companies \( -name "profile.yaml" -o \( -name "metadata.yaml" -not -path "*/open-source/*" \) -o -path "*/open-source/*/v*/metadata.yaml" \) -print 2>/dev/null)
 
+# Open-source products imported into the platform (metadata.yaml with a spec.catalog block) need schema.json next to it
+while IFS= read -r meta_file; do
+    [ -z "$meta_file" ] && continue
+    if grep -Eq '^[[:space:]]{2}catalog:' "$meta_file"; then
+        schema_file="$(dirname "$meta_file")/schema.json"
+        if [ ! -s "$schema_file" ]; then
+            echo "❌ $meta_file has spec.catalog but $schema_file is missing or empty"
+            FOUND_ERRORS=1
+        fi
+    fi
+done < <(find components/software/open-source -name "metadata.yaml" -print 2>/dev/null)
+
 if [ "$FOUND_ERRORS" -eq 1 ]; then
     echo "❌ Validation FAILED. Please resolve missing attributes."
     exit 1

@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "title": "Odoo Instance Parameters",
+  "description": "Parameters for provisioning an Odoo ERP instance",
+  "properties": {
+    "clusterTarget":                    {"type": "string",  "description": "Target cluster name — must match an existing cluster in Sovereign Core", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "instanceName":                     {"type": "string",  "description": "Name of the Helm release and the primary resource name. Must be unique within the namespace.", "pattern": "^[a-z][a-z0-9-]*$"},
+    "namespace":                        {"type": "string",  "description": "Kubernetes namespace to deploy into", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "replicaCount":                     {"type": "integer", "description": "Number of Odoo pods", "default": 1},
+    "existingSecret.enabled":           {"type": "boolean", "description": "Use a pre-existing Secret holding the Odoo configuration instead of generating one from the values", "default": false},
+    "resources.requests.cpu":           {"type": "string",  "description": "CPU request for the Odoo pod (Kubernetes quantity, e.g. 500m)"},
+    "resources.requests.memory":        {"type": "string",  "description": "Memory request for the Odoo pod (Kubernetes quantity, e.g. 1Gi)"},
+    "resources.limits.cpu":             {"type": "string",  "description": "CPU limit for the Odoo pod (Kubernetes quantity, e.g. 1)"},
+    "resources.limits.memory":          {"type": "string",  "description": "Memory limit for the Odoo pod (Kubernetes quantity, e.g. 2Gi)"},
+    "image.repository":                 {"type": "string",  "description": "Odoo image repository. Defaults to docker.io/library/odoo; mirror sets redirect it to the internal Quay mirror when air-gapped.", "default": "odoo"}
+  },
+  "required": ["clusterTarget", "namespace"]
+}

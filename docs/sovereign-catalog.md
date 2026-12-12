@@ -80,7 +80,8 @@ sovereign-core-catalog/
 │   ├── software/                 # K8s operators, Helm charts, apps
 │   │   └── <company>/<product>/
 │   │       ├── <version>/
-│   │       │   └── metadata.yaml
+│   │       │   ├── metadata.yaml
+│   │       │   └── schema.json       # Open-source products only (imported into the platform via BYOP)
 │   │       └── sovereigncore_ext/helm/
 │   │           └── values-mapping.yaml   # One-click deploy overlay
 │   ├── ai-models/                # Foundation models & weights

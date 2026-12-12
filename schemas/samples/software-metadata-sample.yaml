@@ -18,6 +18,12 @@
 #   - <product> : lowercase, hyphen-separated product name
 #   - <version> : semantic version directory, e.g. v1.2.3
 #   Example path: components/software/acme-corp/my-app/v2.0.1/metadata.yaml
+#
+# PRODUCTS IMPORTED INTO THE PLATFORM (BYOP)
+#   Put schema.json (provisioning parameters, JSON Schema draft-07) in the
+#   same version folder as metadata.yaml, and fill in the optional
+#   spec.catalog block below. scripts/import.sh reads the listing name,
+#   description, category, tags and URLs from metadata.* and spec.links.
 # ============================================================
 
 # [FIXED] API version — do not change
@@ -61,8 +67,13 @@ metadata:
 
   # [MANDATORY] Primary storefront category
   # Allowed values (choose ONE):
-  #   ai | data | security | observability | application_platform | automation | infrastructure
+  #   ai | aitools | application | application_platform | automation | data | database |
+  #   infrastructure | observability | security
   category: "<category>"
+
+  # [OPTIONAL] Free-form keywords for search and filtering
+  # Also sent as the tags of the BYOP template for imported products
+  # tags: ["<tag>", "<tag>"]
 
   # [MANDATORY] Target industry segments (list ALL that apply)
   # Allowed values:
@@ -207,10 +218,39 @@ spec:
   # ----------------------------------------------------------
   # links:
   #   # [MANDATORY within this block] Canonical public product page URL
+  #   # Also used as the marketing URL of the BYOP template
   #   productPageUrl: "https://www.example.com/products/my-app"
   #
   #   # [OPTIONAL] Public documentation URL
+  #   # Also used as the support URL of the BYOP template (falls back to productPageUrl)
   #   docsUrl: "https://docs.example.com/my-app"
+
+  # ----------------------------------------------------------
+  # CATALOG (optional block — only for products imported into the platform)
+  # Requires the links block above and a schema.json in this folder.
+  # ----------------------------------------------------------
+  # catalog:
+  #   # [OPTIONAL] Broker that serves this product. Allowed values: platform
+  #   brokerType: platform
+  #
+  #   # [MANDATORY within this block] Where the chart is fetched from
+  #   # Allowed values: helm-registry | helm-git
+  #   sourceType: helm-registry
+  #
+  #   # [MANDATORY within this block] Product id used to name the generated template
+  #   name: "my-app"
+  #
+  #   # [OPTIONAL] Chart repository URL (OCI, HTTP, or Git)
+  #   sourceRepo: "https://charts.example.com"
+  #
+  #   # [OPTIONAL] Chart name and version inside the chart repository
+  #   chartName: "my-app"
+  #   chartVersion: "1.2.3"
+  #
+  #   # [OPTIONAL] Container images to mirror into the platform registry
+  #   images:
+  #     - source: docker.io/example/my-app:2.0.1
+  #       destination: docker.io/example/my-app:2.0.1
 
   # ----------------------------------------------------------
   # OPEN SOURCE (optional block — remove entirely if proprietary)

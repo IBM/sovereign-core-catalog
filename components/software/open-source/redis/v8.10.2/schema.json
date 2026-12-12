@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "title": "Redis Instance Parameters",
+  "description": "Parameters for provisioning a Redis cache instance",
+  "properties": {
+    "clusterTarget":                    {"type": "string",  "description": "Target cluster name — must match an existing cluster in Sovereign Core", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "instanceName":                     {"type": "string",  "description": "Name of the Helm release and the primary resource name. Must be unique within the namespace.", "pattern": "^[a-z][a-z0-9-]*$"},
+    "namespace":                        {"type": "string",  "description": "Kubernetes namespace to deploy into", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "architecture":                     {"type": "string",  "description": "Redis deployment architecture. 'standalone' runs a single node; 'replication' runs replicaCount nodes with one primary.", "default": "standalone", "enum": ["standalone", "replication"]},
+    "replicaCount":                     {"type": "integer", "description": "Number of Redis pods. The chart default is 3; ignored when architecture=standalone.", "default": 3},
+    "auth.enabled":                     {"type": "boolean", "description": "Enable Redis AUTH (requirepass)", "default": true},
+    "auth.password":                    {"type": "string",  "description": "Redis password (requirepass). Auto-generated if not provided. Ignored when auth.existingSecret is set.", "minLength": 8, "maxLength": 128},
+    "auth.existingSecret":              {"type": "string",  "description": "Name of a pre-existing Secret containing the Redis password. Preferred over auth.password."},
+    "resources.requests.cpu":           {"type": "string",  "description": "CPU request for the Redis pod (Kubernetes quantity, e.g. 50m)"},
+    "resources.requests.memory":        {"type": "string",  "description": "Memory request for the Redis pod (Kubernetes quantity, e.g. 128Mi)"},
+    "resources.limits.cpu":             {"type": "string",  "description": "CPU limit for the Redis pod (Kubernetes quantity, e.g. 250m)"},
+    "resources.limits.memory":          {"type": "string",  "description": "Memory limit for the Redis pod (Kubernetes quantity, e.g. 256Mi)"},
+    "global.imageRegistry":             {"type": "string",  "description": "Override the image registry for all images; set to the internal Quay hostname when air-gapped"}
+  },
+  "required": ["clusterTarget", "namespace"]
+}
