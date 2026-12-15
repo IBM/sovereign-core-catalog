@@ -145,29 +145,29 @@ spec:
     # staffClearanceLevel: "All personnel subject to <Company> background screening policy;
     #   national-security-cleared staff available on request for <Country> engagements."
 
-  # ----------------------------------------------------------
-  # CAPABILITIES (optional block — remove entirely if not applicable)
-  # The schema allows additional properties; include what describes your service.
-  # ----------------------------------------------------------
-  # capabilities:
-  #   hosting:                            # include this sub-block if serviceType is Hosting
-  #     providesBareMetal: true
-  #     airGappedReady: true
+# ----------------------------------------------------------
+# CAPABILITIES (optional block — remove entirely if not applicable)
+# The schema allows additional properties; include what describes your service.
+# ----------------------------------------------------------
+# capabilities:
+#   hosting:                            # include this sub-block if serviceType is Hosting
+#     providesBareMetal: true
+#     airGappedReady: true
 
-  # ----------------------------------------------------------
-  # SUPPORT (optional block — remove entirely if not applicable)
-  # Named contacts for queries about this service offering.
-  # ----------------------------------------------------------
-  # support:
-  #   - email: "<contact@company.com>"      # [REQUIRED] functional or personal email
-  #     name: "<Contact Name>"             # [OPTIONAL]
+# ----------------------------------------------------------
+# SUPPORT (optional block — remove entirely if not applicable)
+# Named contacts for queries about this service offering.
+# ----------------------------------------------------------
+# support:
+#   - email: "<contact@company.com>"      # [REQUIRED] functional or personal email
+#     name: "<Contact Name>"             # [OPTIONAL]
 
-  # ----------------------------------------------------------
-  # LINKS (optional block — remove entirely if not applicable)
-  # ----------------------------------------------------------
-  # links:
-  #   # [MANDATORY within this block] Canonical public service page URL
-  #   productPageUrl: "https://www.vendor.com/services/my-service"
-  #
-  #   # [OPTIONAL] Public documentation, datasheet, or brochure URL
-  #   docsUrl: "https://www.vendor.com/docs/my-service"
+# ----------------------------------------------------------
+# LINKS (optional block — remove entirely if not applicable)
+# ----------------------------------------------------------
+# links:
+#   # [MANDATORY within this block] Canonical public service page URL
+#   productPageUrl: "https://www.vendor.com/services/my-service"
+#
+#   # [OPTIONAL] Public documentation, datasheet, or brochure URL
+#   docsUrl: "https://www.vendor.com/docs/my-service"

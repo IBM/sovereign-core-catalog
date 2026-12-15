@@ -187,20 +187,20 @@ spec:
     # Common examples: "vLLM", "TGI", "Triton", "Ollama", "KServe"
     servingEngine: "<serving-engine>"
 
-  # ----------------------------------------------------------
-  # SUPPORT (optional block — remove entirely if not applicable)
-  # Named contacts for queries about this model offering.
-  # ----------------------------------------------------------
-  # support:
-  #   - email: "<contact@company.com>"      # [REQUIRED] functional or personal email
-  #     name: "<Contact Name>"             # [OPTIONAL]
+# ----------------------------------------------------------
+# SUPPORT (optional block — remove entirely if not applicable)
+# Named contacts for queries about this model offering.
+# ----------------------------------------------------------
+# support:
+#   - email: "<contact@company.com>"      # [REQUIRED] functional or personal email
+#     name: "<Contact Name>"             # [OPTIONAL]
 
-  # ----------------------------------------------------------
-  # LINKS (optional block — remove entirely if not applicable)
-  # ----------------------------------------------------------
-  # links:
-  #   # [MANDATORY within this block] Canonical public model page URL
-  #   productPageUrl: "https://www.vendor.com/models/my-model"
-  #
-  #   # [OPTIONAL] Public model card, documentation, or research paper URL
-  #   docsUrl: "https://huggingface.co/<org>/<model>"
+# ----------------------------------------------------------
+# LINKS (optional block — remove entirely if not applicable)
+# ----------------------------------------------------------
+# links:
+#   # [MANDATORY within this block] Canonical public model page URL
+#   productPageUrl: "https://www.vendor.com/models/my-model"
+#
+#   # [OPTIONAL] Public model card, documentation, or research paper URL
+#   docsUrl: "https://huggingface.co/<org>/<model>"

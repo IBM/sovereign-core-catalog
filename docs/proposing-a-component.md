@@ -86,11 +86,15 @@ This file is a `SovereignCoreHelmMapping` that maps platform-provided values int
 
 ### 4. Validate locally
 
+Fix problems on your machine before you open the PR. CI runs the same checks and blocks the merge if they fail.
+
 ```bash
-./scripts/validate-local.sh
+pre-commit run --all-files
 ```
 
-This runs a structural smoke test across all YAML files in `components/` and `companies/`. Fix any reported errors before opening a PR.
+This command lints and format-checks YAML and shell files, checks whitespace and line endings, and scans for secrets. It also checks your file against its schema in `schemas/`. Fix every failure, by hand or with an AI coding agent, and run the checks again until they pass.
+
+See [PR validation](pr-validation.md) for the one-time setup and how to fix each failure.
 
 ### 5. Open a pull request
 
@@ -110,8 +114,10 @@ IBM maintainers review all component PRs. The review process covers:
 
 | Check | Who performs it |
 |---|---|
-| Schema validation (required fields, types, enum values) | Automated CI (GitHub Actions) |
-| Correctness of `companyRef` (points to a merged company profile) | Automated CI |
+| Schema validation (required fields, types, enum values, `companyRef` format) | Automated CI (GitHub Actions, Schema Validation) |
+| Formatting, lint and secret scan | Automated CI (GitHub Actions, Code Quality) |
+| `companyRef` points to an existing company profile file | Automated CI (GitHub Actions, Schema Validation) |
+| `companyRef` belongs to the same vendor as the listing | IBM reviewer |
 | Accuracy of jurisdiction and sovereignty declarations | IBM reviewer |
 | Completeness of sovereignty pillar fields (airgap, SBOM, FIPS, RBAC, etc.) | IBM reviewer |
 | Plausibility of certification claims | IBM reviewer (self-declared; not independently verified) |

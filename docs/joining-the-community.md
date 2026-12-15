@@ -70,13 +70,15 @@ This information is not cosmetic — downstream catalog consumers use it to filt
 
 ### 3. Validate locally
 
-Run the structural smoke test before opening a PR:
+Fix problems on your machine before you open the PR. CI runs the same checks and blocks the merge if they fail.
 
 ```bash
-./scripts/validate-local.sh
+pre-commit run --all-files
 ```
 
-The script checks that your file contains the required `apiVersion`, `kind`, and jurisdiction fields. Fix any failures before proceeding.
+This command lints and format-checks YAML and shell files, checks whitespace and line endings, and scans for secrets. It also checks your file against `schemas/company-profile-schema.yaml`. Fix every failure, by hand or with an AI coding agent, and run the checks again until they pass.
+
+See [PR validation](pr-validation.md) for the one-time setup and how to fix each failure.
 
 ### 4. Open a pull request
 

@@ -1,0 +1,12 @@
+extends: default
+
+# Helm chart templates contain Go templating and are not valid YAML.
+ignore: |
+  temp/
+  __pycache__/
+  chart/templates/
+
+# Everything else uses the yamllint defaults.
+rules:
+  line-length: disable  # catalog descriptions are long single-line strings
+  document-start: disable  # catalog files are single-document, no leading ---

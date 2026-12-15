@@ -131,53 +131,53 @@ spec:
   # The schema allows additional properties here; include what is relevant.
   # ----------------------------------------------------------
   capabilities:
-    # [OPTIONAL] Memory specification
-    # memory: "192GB HBM3"
+  # [OPTIONAL] Memory specification
+  # memory: "192GB HBM3"
 
-    # [OPTIONAL] Form factor (e.g. PCIe, SXM, U.2, 2U server)
-    # formFactor: "PCIe"
+  # [OPTIONAL] Form factor (e.g. PCIe, SXM, U.2, 2U server)
+  # formFactor: "PCIe"
 
-    # [OPTIONAL] Cooling requirement
-    # cooling: "Air-cooled (passive heatsink)"
+  # [OPTIONAL] Cooling requirement
+  # cooling: "Air-cooled (passive heatsink)"
 
-    # [OPTIONAL] Confidential computing support
-    # confidentialComputing:
-    #   supported: true
-    #   technology: "AMD SEV-SNP"   # or "Intel TDX", "ARM CCA", etc.
+  # [OPTIONAL] Confidential computing support
+  # confidentialComputing:
+  #   supported: true
+  #   technology: "AMD SEV-SNP"   # or "Intel TDX", "ARM CCA", etc.
 
-    # [OPTIONAL] Any other hardware-specific capability fields (free-form)
-    # gpuArchitecture: "gfx950"
-    # tflopsFloat16: 1300
+  # [OPTIONAL] Any other hardware-specific capability fields (free-form)
+  # gpuArchitecture: "gfx950"
+  # tflopsFloat16: 1300
 
-  # ----------------------------------------------------------
-  # KUBERNETES INTEGRATION (optional block — remove if not applicable)
-  # Include when the hardware has a validated K8s device plugin or operator.
-  # The schema allows additional properties here.
-  # ----------------------------------------------------------
-  # k8sIntegration:
-  #   # [OPTIONAL] OCI URI for the Kubernetes device plugin image
-  #   devicePluginOci: "oci://registry.vendor.com/plugins/device-plugin:v1.0.0"
-  #
-  #   # [OPTIONAL] Kubernetes device resource name
-  #   deviceResource: "vendor.com/gpu"
-  #
-  #   # [OPTIONAL] Any additional K8s integration fields (free-form)
-  #   kmmRequired: false
+# ----------------------------------------------------------
+# KUBERNETES INTEGRATION (optional block — remove if not applicable)
+# Include when the hardware has a validated K8s device plugin or operator.
+# The schema allows additional properties here.
+# ----------------------------------------------------------
+# k8sIntegration:
+#   # [OPTIONAL] OCI URI for the Kubernetes device plugin image
+#   devicePluginOci: "oci://registry.vendor.com/plugins/device-plugin:v1.0.0"
+#
+#   # [OPTIONAL] Kubernetes device resource name
+#   deviceResource: "vendor.com/gpu"
+#
+#   # [OPTIONAL] Any additional K8s integration fields (free-form)
+#   kmmRequired: false
 
-  # ----------------------------------------------------------
-  # SUPPORT (optional block — remove entirely if not applicable)
-  # Named contacts for queries about this hardware offering.
-  # ----------------------------------------------------------
-  # support:
-  #   - email: "<contact@company.com>"      # [REQUIRED] functional or personal email
-  #     name: "<Contact Name>"             # [OPTIONAL]
+# ----------------------------------------------------------
+# SUPPORT (optional block — remove entirely if not applicable)
+# Named contacts for queries about this hardware offering.
+# ----------------------------------------------------------
+# support:
+#   - email: "<contact@company.com>"      # [REQUIRED] functional or personal email
+#     name: "<Contact Name>"             # [OPTIONAL]
 
-  # ----------------------------------------------------------
-  # LINKS (optional block — remove entirely if not applicable)
-  # ----------------------------------------------------------
-  # links:
-  #   # [MANDATORY within this block] Canonical public product page URL
-  #   productPageUrl: "https://www.vendor.com/products/my-hardware"
-  #
-  #   # [OPTIONAL] Public documentation or datasheet URL
-  #   docsUrl: "https://docs.vendor.com/my-hardware"
+# ----------------------------------------------------------
+# LINKS (optional block — remove entirely if not applicable)
+# ----------------------------------------------------------
+# links:
+#   # [MANDATORY within this block] Canonical public product page URL
+#   productPageUrl: "https://www.vendor.com/products/my-hardware"
+#
+#   # [OPTIONAL] Public documentation or datasheet URL
+#   docsUrl: "https://docs.vendor.com/my-hardware"

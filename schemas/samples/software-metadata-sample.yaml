@@ -67,7 +67,7 @@ metadata:
 
   # [MANDATORY] Primary storefront category
   # Allowed values (choose ONE):
-  #   ai | aitools | application | application_platform | automation | data | database |
+  #   aitools | application | automation | data | database |
   #   infrastructure | observability | security
   category: "<category>"
 
@@ -205,72 +205,43 @@ spec:
     # Example: "oci://registry.example.com/charts/my-app:2.0.1"
     repository: "oci://<your-registry>/<path>:<version-tag>"
 
-  # ----------------------------------------------------------
-  # SUPPORT (optional block — remove entirely if not applicable)
-  # Named contacts for queries about this software offering.
-  # ----------------------------------------------------------
-  # support:
-  #   - email: "<contact@company.com>"      # [REQUIRED] functional or personal email
-  #     name: "<Contact Name>"             # [OPTIONAL]
+# ----------------------------------------------------------
+# SUPPORT (optional block — remove entirely if not applicable)
+# Named contacts for queries about this software offering.
+# ----------------------------------------------------------
+# support:
+#   - email: "<contact@company.com>"      # [REQUIRED] functional or personal email
+#     name: "<Contact Name>"             # [OPTIONAL]
 
-  # ----------------------------------------------------------
-  # LINKS (optional block — remove entirely if not applicable)
-  # ----------------------------------------------------------
-  # links:
-  #   # [MANDATORY within this block] Canonical public product page URL
-  #   # Also used as the marketing URL of the BYOP template
-  #   productPageUrl: "https://www.example.com/products/my-app"
-  #
-  #   # [OPTIONAL] Public documentation URL
-  #   # Also used as the support URL of the BYOP template (falls back to productPageUrl)
-  #   docsUrl: "https://docs.example.com/my-app"
+# ----------------------------------------------------------
+# LINKS (optional block — remove entirely if not applicable)
+# ----------------------------------------------------------
+# links:
+#   # [MANDATORY within this block] Canonical public product page URL
+#   productPageUrl: "https://www.example.com/products/my-app"
+#
+#   # [OPTIONAL] Public documentation URL
+#   docsUrl: "https://docs.example.com/my-app"
 
-  # ----------------------------------------------------------
-  # CATALOG (optional block — only for products imported into the platform)
-  # Requires the links block above and a schema.json in this folder.
-  # ----------------------------------------------------------
-  # catalog:
-  #   # [OPTIONAL] Broker that serves this product. Allowed values: platform
-  #   brokerType: platform
-  #
-  #   # [MANDATORY within this block] Where the chart is fetched from
-  #   # Allowed values: helm-registry | helm-git
-  #   sourceType: helm-registry
-  #
-  #   # [MANDATORY within this block] Product id used to name the generated template
-  #   name: "my-app"
-  #
-  #   # [OPTIONAL] Chart repository URL (OCI, HTTP, or Git)
-  #   sourceRepo: "https://charts.example.com"
-  #
-  #   # [OPTIONAL] Chart name and version inside the chart repository
-  #   chartName: "my-app"
-  #   chartVersion: "1.2.3"
-  #
-  #   # [OPTIONAL] Container images to mirror into the platform registry
-  #   images:
-  #     - source: docker.io/example/my-app:2.0.1
-  #       destination: docker.io/example/my-app:2.0.1
-
-  # ----------------------------------------------------------
-  # OPEN SOURCE (optional block — remove entirely if proprietary)
-  # ----------------------------------------------------------
-  # openSource:
-  #   # [MANDATORY within this block] Whether distributed under an open-source licence
-  #   enabled: true
-  #
-  #   # [MANDATORY within this block] SPDX licence identifier or proprietary licence name
-  #   # Examples: "Apache-2.0", "MIT", "GPL-3.0-only", "Acme Commercial License"
-  #   license: "Apache-2.0"
-  #
-  #   # [OPTIONAL] URL of the upstream open-source project repository
-  #   upstreamProject: "https://github.com/upstream-org/project"
-  #
-  #   # [OPTIONAL] Upstream version this build is based on
-  #   upstreamVersion: "2.0.0"
-  #
-  #   # [OPTIONAL] Summary of modifications made to the upstream project
-  #   modifications: "Added sovereign-specific configuration defaults and FIPS build flags."
-  #
-  #   # [OPTIONAL] Whether source is publicly accessible (even if not OSI-approved)
-  #   sourceAvailable: true
+# ----------------------------------------------------------
+# OPEN SOURCE (optional block — remove entirely if proprietary)
+# ----------------------------------------------------------
+# openSource:
+#   # [MANDATORY within this block] Whether distributed under an open-source licence
+#   enabled: true
+#
+#   # [MANDATORY within this block] SPDX licence identifier or proprietary licence name
+#   # Examples: "Apache-2.0", "MIT", "GPL-3.0-only", "Acme Commercial License"
+#   license: "Apache-2.0"
+#
+#   # [OPTIONAL] URL of the upstream open-source project repository
+#   upstreamProject: "https://github.com/upstream-org/project"
+#
+#   # [OPTIONAL] Upstream version this build is based on
+#   upstreamVersion: "2.0.0"
+#
+#   # [OPTIONAL] Summary of modifications made to the upstream project
+#   modifications: "Added sovereign-specific configuration defaults and FIPS build flags."
+#
+#   # [OPTIONAL] Whether source is publicly accessible (even if not OSI-approved)
+#   sourceAvailable: true

@@ -72,7 +72,7 @@ Two-step model: company identity first, component listing second.
 
 ```
 sovereign-core-catalog/
-├── .github/workflows/            # CI validation — runs on every PR
+├── .github/workflows/            # CI — code quality and schema validation on PRs
 ├── companies/                    # WHO you are — one profile per organisation
 │   └── <company-slug>/
 │       └── profile.yaml          # Jurisdiction, certifications, contact
@@ -95,28 +95,28 @@ sovereign-core-catalog/
 │           └── metadata.yaml
 ├── schemas/                      # YAML schemas — one per resource kind (machine-readable)
 │   └── samples/                  # Annotated contributor templates — one per resource kind
-├── scripts/                      # Local validation before opening PR
+├── scripts/                      # Catalog import tooling
 └── docs/                         # Governance, onboarding, and briefing docs
 ```
 
-> **The two-step rule:** Every partner must first submit a `companies/<slug>/profile.yaml` PR and have it merged before any component listing will pass CI validation. The `companyRef` field in every metadata file must resolve to an existing company profile.
+> **The two-step rule:** Every partner must first submit a `companies/<slug>/profile.yaml` PR and have it merged before any component listing is accepted. The `companyRef` field in every metadata file must point to an existing company profile. CI checks the format of `companyRef` and that `companies/<slug>/profile.yaml` exists; the IBM reviewer confirms the profile belongs to the same vendor.
 
 ---
 
 ## Asset lifecycle states
 
-Every catalog entry carries a `lifecycleStatus` field that controls the Public Catalog visibility and deployment eligibility. Transitions are enforced by the CI pipeline — a PR cannot set `approved` directly without passing through `review` first.
+Every catalog entry carries a `lifecycleStatus` field that controls the Public Catalog visibility and deployment eligibility. CI checks that the value is one of the allowed states. The order of transitions (`draft` → `review` → `approved`) is controlled by IBM review of each PR.
 
 ```
                     ┌─────────────────────────────────────────────────────┐
                     │                                                     │
-   Partner          │  CI pass +        IBM reviewer      Owner marks    │  Removed from
-   submits PR       │  IBM queued       approves &        end-of-life    │  active feed;
-       │            │  for review       merges PR              │         │  retained for
-       ▼            │      │                │                  ▼         │  audit
-   ┌───────┐        │  ┌────────┐      ┌──────────┐      ┌────────────┐  │  ┌─────────┐
-   │ Draft │ ──────►│  │ Review │─────►│ Approved │─────►│ Deprecated │──┼─►│ Retired │
-   └───────┘        │  └────────┘      └──────────┘      └────────────┘  │  └─────────┘
+   Partner          │  CI pass +        IBM reviewer      Owner marks     │  Removed from
+   submits PR       │  IBM queued       approves &        end-of-life     │  active feed;
+       │            │  for review       merges PR              │          │  retained for
+       ▼            │      │                │                  ▼          │  audit
+   ┌───────┐        │  ┌────────┐      ┌──────────┐      ┌────────────┐   │  ┌─────────┐
+   │ Draft │ ──────►│  │ Review │─────►│ Approved │─────►│ Deprecated │───┼─►│ Retired │
+   └───────┘        │  └────────┘      └──────────┘      └────────────┘   │  └─────────┘
        ▲            │      │                                              │
        └────────────┼──────┘                                              │
      Review         │  Changes requested                                  │
@@ -149,12 +149,16 @@ PR       for                              for audit
 ### Three-stage partner contribution
 
 **Stage 1 — Join: submit your company profile**
-Fork repo → create `companies/<your-slug>/profile.yaml` → run `./scripts/validate-local.sh` → open PR titled `[Company Join] Your Company Name`. Must be merged before any component PR.
+Fork repo → create `companies/<your-slug>/profile.yaml` → run `pre-commit run --all-files` and fix any problem it reports (see [PR validation](pr-validation.md)) → open PR titled `[Company Join] Your Company Name`. Must be merged before any component PR.
 
 **Stage 2 — List: propose a component**
-Create the metadata file under `components/<type>/` using a template from `schemas/samples/` → validate locally → open PR titled `[New Listing] Software: Acme — ProductName v1.0`. CI validates schema automatically.
+Create the metadata file under `components/<type>/` using a template from `schemas/samples/` → run `pre-commit run --all-files` and the schema check, and fix any problem they report (see [PR validation](pr-validation.md)) → open PR titled `[New Listing] Software: Acme — ProductName v1.0`. CI validates the file against its schema automatically.
 
 **Stage 3 — Maintain: keep your listing current**
 New version? Add a new `<version>/` folder via PR. Deprecating? Update `lifecycleStatus: deprecated`. Withdrawing? Set `lifecycleStatus: retired`. All changes via PR — never direct push to main.
 
-> **CI validation runs automatically on every PR** — schema correctness, required fields, taxonomy vocabulary, secrets scan, broken reference check. Human IBM review only after CI passes.
+> **Two CI workflows run automatically on pull requests:**
+> - **Code Quality** (every PR) — formatting, lint, whitespace, line endings, and secret scan.
+> - **Schema Validation** (PRs that change YAML under `components/`, `companies/` or `schemas/`) — schema correctness, required fields, and allowed values for taxonomy fields.
+>
+> Run the same checks locally first, so CI does not fail your PR. Human IBM review happens only after CI passes.

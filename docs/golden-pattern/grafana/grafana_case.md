@@ -40,12 +40,12 @@ This document walks through the complete process of integrating a catalog servic
 Before integrating a catalog service, it helps to understand the key capabilities that Account IAM and IVIA expose to BYOP services. These are the building blocks every integration draws from.
 
 For more information see the following IBM Knowledge center topics.
-- [Sovereign Core Identity and Access Management](https://www.ibm.com/docs/en/sovereign-core/1.2.0?topic=started-identity-access-management) 
+- [Sovereign Core Identity and Access Management](https://www.ibm.com/docs/en/sovereign-core/1.2.0?topic=started-identity-access-management)
 - [Roles and users](https://www.ibm.com/docs/en/sovereign-core/1.2.0?topic=overview-roles-users)
 
 ### 2.1 OIDC Client Registration
 
-Every catalog service that uses browser-based authentication must be registered as an **OIDC client** in IBM Verify / IVIA via Account IAM's Dynamic Client Registration (DCR) API. 
+Every catalog service that uses browser-based authentication must be registered as an **OIDC client** in IBM Verify / IVIA via Account IAM's Dynamic Client Registration (DCR) API.
 
 - A **`client_id`** and **`client_secret`** used by the service to identify itself to IVIA.
 - A registered **`redirect_uri`** — the callback URL (e.g. `https://grafana.<tenant>/login/generic_oauth`) that IVIA will send the authorization code to after user login.

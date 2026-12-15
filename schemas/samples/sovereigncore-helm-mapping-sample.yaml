@@ -52,15 +52,15 @@ spec:
     <chart.value.path>: "{{ .SovereignCore.<PlatformValue> }}"
     # <another.chart.value.path>: "{{ .SovereignCore.<AnotherPlatformValue> }}"
 
-  # [OPTIONAL] Node labels that constrain workloads to sovereign node pools.
-  # Remove this block if no node scheduling constraint is required.
-  # nodeSelector:
-  #   sovereign-core/node-pool: "<node-pool>"
+# [OPTIONAL] Node labels that constrain workloads to sovereign node pools.
+# Remove this block if no node scheduling constraint is required.
+# nodeSelector:
+#   sovereign-core/node-pool: "<node-pool>"
 
-  # [OPTIONAL] Kubernetes tolerations for sovereign node taints.
-  # Remove this block if no tolerations are required.
-  # tolerations:
-  #   - key: "sovereign-core/workload-class"
-  #     operator: "Equal"
-  #     value: "<workload-class>"
-  #     effect: "NoSchedule"
+# [OPTIONAL] Kubernetes tolerations for sovereign node taints.
+# Remove this block if no tolerations are required.
+# tolerations:
+#   - key: "sovereign-core/workload-class"
+#     operator: "Equal"
+#     value: "<workload-class>"
+#     effect: "NoSchedule"

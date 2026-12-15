@@ -73,11 +73,11 @@ The catalog distinguishes between **company products** (owned and supported by a
 | **Support** | You, the vendor, support your customers | Community project. There is no vendor support contract implied by the listing. |
 | **Chart and images** | Your own chart and images, hosted in your registry (for example `icr.io`) | Upstream or community Helm chart and upstream container images (for example Docker Hub), mirrored into the platform registry on import |
 | **`spec.catalog` import block** | Optional. Needed only if you want your product imported by the out-of-the-box BYOP broker. No company listing has one today, so `import.sh` does not import any of them. | Expected. All current open-source listings include it, because they are imported into the platform. |
-| **`schema.json`** | Required **if** you use `spec.catalog` (`import.sh` fails without it). Not checked by CI for company products. | Required whenever `spec.catalog` is present. CI and `validate-local.sh` fail if it is missing or empty, and CI also fails if it is not valid JSON. |
+| **`schema.json`** | Required **if** you use `spec.catalog` (`import.sh` fails without it). Not checked by CI for company products. | Required whenever `spec.catalog` is present. The `validate-schemas` pre-commit hook and CI fail if it is missing, empty or not valid JSON. |
 | **`sovereigncore_ext/`** | Optional one-click-deploy overlay, added in a follow-up PR (see [4.5](#45-sovereign-core-extension-optional)). Currently only Maximo and watsonx.ai have one. | Not used by the current open-source listings |
 | **Security declarations** | Self-declared by you (FIPS, certifications, air-gap, etc.) | Self-declared by the submitter based on the upstream project. Declare only what the upstream build actually supports. |
 
-> **Not sure which track applies?** If your company owns the roadmap and sells or supports the product, use Track A. If you are packaging an upstream community project that others own, use Track B. If you ship an open-source-based product that you modify and support, use Track A and describe it in `spec.openSource` (`enabled: true`, plus `modifications`). Keep `spec.jurisdiction` in that case too, because `validate-local.sh` requires `hq` for every listing outside the `open-source` folder.
+> **Not sure which track applies?** If your company owns the roadmap and sells or supports the product, use Track A. If you are packaging an upstream community project that others own, use Track B. If you ship an open-source-based product that you modify and support, use Track A and describe it in `spec.openSource` (`enabled: true`, plus `modifications`). Keep `spec.jurisdiction` in that case too, because the `validate-schemas` check requires `hq` for every listing outside the `open-source` folder.
 
 All fields in a listing, including certifications, air-gap readiness and FIPS claims, are **self-declared**. IBM does not independently audit them.
 
@@ -99,7 +99,7 @@ flowchart TD
     F --> H[Step 3<br/>Meet security bar<br/>zero critical or high CVEs]
     G --> H
     H --> I[Step 4<br/>Optional enhancements<br/>Metering, IAM, Observability]
-    I --> V[Step 5<br/>Validate locally<br/>validate-local.sh]
+    I --> V[Step 5<br/>Validate locally<br/>pre-commit run --all-files]
     V --> J[Step 6<br/>Submit PR to the public<br/>GitHub repository]
     J --> R[Step 7<br/>CI checks and<br/>IBM review]
     R --> K([Listed in the catalog<br/>and available in the platform])
@@ -344,13 +344,13 @@ To appear in the catalog and become available in the Sovereign Core Catalog, you
 1. **Track A only:** make sure your company profile (`companies/<slug>/profile.yaml`) is already merged. Track B uses the existing `companies/open-source` profile.
 2. Create a branch named `add/software/<company-slug>/<product>` (use `open-source` as the slug for Track B).
 3. Add your `metadata.yaml` (and `schema.json` if you use `spec.catalog`) under the version folder.
-4. Run the local validation:
+4. Run the local validation (one-time setup is in [PR validation](pr-validation.md#set-up-pre-commit-on-your-machine-once)):
 
    ```bash
-   ./scripts/validate-local.sh
+   pre-commit run --all-files
    ```
 
-   It checks required fields, `apiVersion`, `companyRef` format, the headquarters country values and the enum values for `lifecycleStatus`, `storefrontVisibility` and `availabilityState`. For open-source listings it also checks that `schema.json` exists and is non-empty when `spec.catalog` is present.
+   Besides lint, format and secret checks, it validates every file against its schema in `schemas/` (required fields, `apiVersion`, `companyRef` format, headquarters country values and the enum values for `lifecycleStatus`, `storefrontVisibility` and `availabilityState`). It also checks that every `companyRef` has a profile and that `schema.json` exists, is non-empty and is valid JSON when `spec.catalog` is present.
 5. **Optional dry run of the import (listings with `spec.catalog`).** Copy `scripts/import.env.example` to `scripts/import.env`. Set `EXT_CATALOG_REPO` and `EXT_CATALOG_BRANCH` to your fork and branch, and set `EXT_CATALOG_PREFIX` to the folder that contains your product (for example `components/software/open-source`). The Quay credentials can be placeholders for a dry run. Then run:
 
    ```bash

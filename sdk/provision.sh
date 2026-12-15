@@ -14,7 +14,10 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # Args
 # ---------------------------------------------------------------------------
-[[ $# -lt 1 ]] && { echo "Usage: $0 <product_name> [payload_file]"; exit 1; }
+[[ $# -lt 1 ]] && {
+  echo "Usage: $0 <product_name> [payload_file]"
+  exit 1
+}
 PRODUCT_NAME="$1"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

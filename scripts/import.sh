@@ -34,7 +34,7 @@ for arg in "$@"; do
     --dry-run)
       DRY_RUN=true
       ;;
-    -h|--help)
+    -h | --help)
       echo "Usage: $0 [--dry-run] <product_name> [vX.X.X]  (e.g. $0 kafka v1.2.3)"
       exit 0
       ;;
@@ -50,14 +50,17 @@ if [[ ${#POSITIONAL_ARGS[@]} -lt 1 || ${#POSITIONAL_ARGS[@]} -gt 2 ]]; then
 fi
 
 PRODUCT_NAME="${POSITIONAL_ARGS[0]}"
-PRODUCT_VERSION="${POSITIONAL_ARGS[1]:-}"   # optional — resolved after clone if empty
+PRODUCT_VERSION="${POSITIONAL_ARGS[1]:-}" # optional — resolved after clone if empty
 
 # ---------------------------------------------------------------------------
 # Load env
 # ---------------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="${SCRIPT_DIR}/import.env"
-[[ -f "$ENV_FILE" ]] || { echo "ERROR: $ENV_FILE not found"; exit 1; }
+[[ -f "$ENV_FILE" ]] || {
+  echo "ERROR: $ENV_FILE not found"
+  exit 1
+}
 # shellcheck source=/dev/null
 source "$ENV_FILE"
 
@@ -79,15 +82,24 @@ STEP8_CREATE_ACM_PLACEMENT_RESOURCES="${STEP8_CREATE_ACM_PLACEMENT_RESOURCES:-tr
 
 # Required keys
 for var in QUAY_USERNAME QUAY_PASSWORD; do
-  [[ -z "${!var:-}" ]] && { echo "ERROR: $var must be set in import.env"; exit 1; }
+  [[ -z "${!var:-}" ]] && {
+    echo "ERROR: $var must be set in import.env"
+    exit 1
+  }
 done
-[[ -z "$EXT_CATALOG_REPO" ]] && { echo "ERROR: EXT_CATALOG_REPO must be set in import.env"; exit 1; }
+[[ -z "$EXT_CATALOG_REPO" ]] && {
+  echo "ERROR: EXT_CATALOG_REPO must be set in import.env"
+  exit 1
+}
 
 # ---------------------------------------------------------------------------
 # Tool checks
 # ---------------------------------------------------------------------------
 for tool in git helm skopeo oc yq base64; do
-  command -v "$tool" &>/dev/null || { echo "ERROR: $tool not found in PATH"; exit 1; }
+  command -v "$tool" &>/dev/null || {
+    echo "ERROR: $tool not found in PATH"
+    exit 1
+  }
 done
 
 # ---------------------------------------------------------------------------
@@ -107,7 +119,10 @@ else
     echo "==> Looking up Quay registry from cluster"
     QUAY_REGISTRY=$(oc get quayregistry registry -n quay-enterprise \
       -o jsonpath='{.status.registryEndpoint}' 2>/dev/null || true)
-    [[ -z "$QUAY_REGISTRY" ]] && { echo "ERROR: could not retrieve Quay registryEndpoint from quay-enterprise namespace; set QUAY_REGISTRY in import.env to override"; exit 1; }
+    [[ -z "$QUAY_REGISTRY" ]] && {
+      echo "ERROR: could not retrieve Quay registryEndpoint from quay-enterprise namespace; set QUAY_REGISTRY in import.env to override"
+      exit 1
+    }
     # Strip scheme — helm and skopeo expect a bare hostname
     QUAY_REGISTRY="${QUAY_REGISTRY#https://}"
     QUAY_REGISTRY="${QUAY_REGISTRY#http://}"
@@ -129,43 +144,54 @@ if [[ "$STEP1_CLONE_CATALOG_ARTIFACTS" == "false" ]]; then
   echo "--- Step 1: SKIPPED (STEP1_CLONE_CATALOG_ARTIFACTS=false)"
   # When skipping, PRODUCT_DIR must point to a local product checkout.
   # Set PRODUCT_DIR in import.env or on the command line.
-  [[ -z "${PRODUCT_DIR:-}" ]] && { echo "ERROR: STEP1_CLONE_CATALOG_ARTIFACTS=false requires PRODUCT_DIR to be set"; exit 1; }
-  [[ -d "$PRODUCT_DIR" ]] || { echo "ERROR: PRODUCT_DIR '${PRODUCT_DIR}' does not exist"; exit 1; }
+  [[ -z "${PRODUCT_DIR:-}" ]] && {
+    echo "ERROR: STEP1_CLONE_CATALOG_ARTIFACTS=false requires PRODUCT_DIR to be set"
+    exit 1
+  }
+  [[ -d "$PRODUCT_DIR" ]] || {
+    echo "ERROR: PRODUCT_DIR '${PRODUCT_DIR}' does not exist"
+    exit 1
+  }
 else
-echo "==> Step 1: Cloning product directory '${PRODUCT_NAME}' from external catalog"
+  echo "==> Step 1: Cloning product directory '${PRODUCT_NAME}' from external catalog"
 
-CLONE_DIR="${WORK_DIR}/storefront"
+  CLONE_DIR="${WORK_DIR}/storefront"
 
-# Inject token into catalog repo URL if PRODUCT_SOURCE_TOKEN is set
-EXT_CATALOG_CLONE_URL="$EXT_CATALOG_REPO"
-if [[ -n "${PRODUCT_SOURCE_TOKEN:-}" ]]; then
-  EXT_CATALOG_CLONE_URL=$(echo "$EXT_CATALOG_REPO" | sed "s|https://|https://${PRODUCT_SOURCE_TOKEN}:x-oauth-basic@|")
-fi
+  # Inject token into catalog repo URL if PRODUCT_SOURCE_TOKEN is set
+  EXT_CATALOG_CLONE_URL="$EXT_CATALOG_REPO"
+  if [[ -n "${PRODUCT_SOURCE_TOKEN:-}" ]]; then
+    EXT_CATALOG_CLONE_URL=$(echo "$EXT_CATALOG_REPO" | sed "s|https://|https://${PRODUCT_SOURCE_TOKEN}:x-oauth-basic@|")
+  fi
 
-git clone --no-checkout --depth=1 --branch "$EXT_CATALOG_BRANCH" "$EXT_CATALOG_CLONE_URL" "$CLONE_DIR"
-git -C "$CLONE_DIR" sparse-checkout init --cone
+  git clone --no-checkout --depth=1 --branch "$EXT_CATALOG_BRANCH" "$EXT_CATALOG_CLONE_URL" "$CLONE_DIR"
+  git -C "$CLONE_DIR" sparse-checkout init --cone
 
-# If a prefix is set, sparse-checkout the prefixed path (e.g. demo/kafka)
-PRODUCT_PATH="${PRODUCT_NAME}"
-[[ -n "$EXT_CATALOG_PREFIX" ]] && PRODUCT_PATH="${EXT_CATALOG_PREFIX}/${PRODUCT_NAME}"
+  # If a prefix is set, sparse-checkout the prefixed path (e.g. demo/kafka)
+  PRODUCT_PATH="${PRODUCT_NAME}"
+  [[ -n "$EXT_CATALOG_PREFIX" ]] && PRODUCT_PATH="${EXT_CATALOG_PREFIX}/${PRODUCT_NAME}"
 
-# Sparse-checkout: fetch the full product tree so cone mode includes
-# all vX.X.X/ subdirectories in one pass.
-git -C "$CLONE_DIR" sparse-checkout set "$PRODUCT_PATH"
-git -C "$CLONE_DIR" checkout
+  # Sparse-checkout: fetch the full product tree so cone mode includes
+  # all vX.X.X/ subdirectories in one pass.
+  git -C "$CLONE_DIR" sparse-checkout set "$PRODUCT_PATH"
+  git -C "$CLONE_DIR" checkout
 
-PRODUCT_DIR="${CLONE_DIR}/${PRODUCT_PATH}"
-[[ -d "$PRODUCT_DIR" ]] || { echo "ERROR: product directory '${PRODUCT_PATH}' not found in external catalog repo"; exit 1; }
+  PRODUCT_DIR="${CLONE_DIR}/${PRODUCT_PATH}"
+  [[ -d "$PRODUCT_DIR" ]] || {
+    echo "ERROR: product directory '${PRODUCT_PATH}' not found in external catalog repo"
+    exit 1
+  }
 fi
 
 # Resolve version — use the supplied argument or pick the highest vX.X.X folder
 if [[ -z "$PRODUCT_VERSION" ]]; then
   # Sort version folders (vMAJOR.MINOR.PATCH) and take the last (highest)
-  PRODUCT_VERSION=$(find "$PRODUCT_DIR" -maxdepth 1 -type d -name 'v*.*.*' \
-    | xargs -I{} basename {} \
-    | sort -t. -k1,1V -k2,2n -k3,3n \
-    | tail -1)
-  [[ -z "$PRODUCT_VERSION" ]] && { echo "ERROR: no vX.X.X directory found in ${PRODUCT_DIR}"; exit 1; }
+  PRODUCT_VERSION=$(find "$PRODUCT_DIR" -maxdepth 1 -type d -name 'v*.*.*' -exec basename {} \; |
+    sort -t. -k1,1V -k2,2n -k3,3n |
+    tail -1)
+  [[ -z "$PRODUCT_VERSION" ]] && {
+    echo "ERROR: no vX.X.X directory found in ${PRODUCT_DIR}"
+    exit 1
+  }
   echo "    Auto-selected version: ${PRODUCT_VERSION}"
 else
   echo "    Using requested version: ${PRODUCT_VERSION}"
@@ -173,7 +199,10 @@ fi
 
 # Read metadata — lives in <vX.X.X>/metadata.yaml
 METADATA_FILE="${PRODUCT_DIR}/${PRODUCT_VERSION}/metadata.yaml"
-[[ -f "$METADATA_FILE" ]] || { echo "ERROR: ${PRODUCT_VERSION}/metadata.yaml not found in ${PRODUCT_DIR}"; exit 1; }
+[[ -f "$METADATA_FILE" ]] || {
+  echo "ERROR: ${PRODUCT_VERSION}/metadata.yaml not found in ${PRODUCT_DIR}"
+  exit 1
+}
 
 # Import settings — spec.catalog in <vX.X.X>/metadata.yaml
 SOURCE_TYPE=$(yq '.spec.catalog.sourceType' "$METADATA_FILE")
@@ -192,8 +221,14 @@ echo "    version=${PRODUCT_VERSION}  sourceType=${SOURCE_TYPE}  targetType=${TA
 if [[ "$STEP2_PULL_CHART" == "false" ]]; then
   echo "--- Step 2: SKIPPED (STEP2_PULL_CHART=false)"
   # CHART_SRC must point to an already-pulled chart directory containing Chart.yaml.
-  [[ -z "${CHART_SRC:-}" ]] && { echo "ERROR: STEP2_PULL_CHART=false requires CHART_SRC to be set"; exit 1; }
-  [[ -f "${CHART_SRC}/Chart.yaml" ]] || { echo "ERROR: Chart.yaml not found at CHART_SRC=${CHART_SRC}"; exit 1; }
+  [[ -z "${CHART_SRC:-}" ]] && {
+    echo "ERROR: STEP2_PULL_CHART=false requires CHART_SRC to be set"
+    exit 1
+  }
+  [[ -f "${CHART_SRC}/Chart.yaml" ]] || {
+    echo "ERROR: Chart.yaml not found at CHART_SRC=${CHART_SRC}"
+    exit 1
+  }
   CHART_VERSION=$(yq '.version' "${CHART_SRC}/Chart.yaml")
   CHART_NAME=$(yq '.name' "${CHART_SRC}/Chart.yaml")
   echo "    chart=${CHART_NAME}  version=${CHART_VERSION}"
@@ -214,8 +249,11 @@ elif [[ "$SOURCE_TYPE" == "helm-registry" ]]; then
   # OCI repos: helm pull oci://host/path
   # HTTP repos (https://): helm pull <chart-name> --repo <url>
   if [[ "$SOURCE_REPO" == oci://* ]]; then
-    helm pull "$SOURCE_REPO" --untar --untardir "$CHART_DIR" || \
-      { echo "ERROR: helm pull failed from ${SOURCE_REPO}"; exit 1; }
+    helm pull "$SOURCE_REPO" --untar --untardir "$CHART_DIR" ||
+      {
+        echo "ERROR: helm pull failed from ${SOURCE_REPO}"
+        exit 1
+      }
   elif [[ "$SOURCE_REPO" == https://* || "$SOURCE_REPO" == http://* ]]; then
     # chartName is the actual Helm chart name (may differ from name which must be IAM-safe [a-z])
     SOURCE_CHART_NAME=$(yq '.spec.catalog.chartName // .spec.catalog.name' "$METADATA_FILE")
@@ -223,8 +261,11 @@ elif [[ "$SOURCE_TYPE" == "helm-registry" ]]; then
     VERSION_FLAG=""
     [[ -n "$SOURCE_VERSION" ]] && VERSION_FLAG="--version ${SOURCE_VERSION}"
     # shellcheck disable=SC2086
-    helm pull "$SOURCE_CHART_NAME" --repo "$SOURCE_REPO" --untar --untardir "$CHART_DIR" $VERSION_FLAG || \
-      { echo "ERROR: helm pull failed from ${SOURCE_REPO}"; exit 1; }
+    helm pull "$SOURCE_CHART_NAME" --repo "$SOURCE_REPO" --untar --untardir "$CHART_DIR" $VERSION_FLAG ||
+      {
+        echo "ERROR: helm pull failed from ${SOURCE_REPO}"
+        exit 1
+      }
   else
     echo "ERROR: sourceRepo '${SOURCE_REPO}' must start with oci://, https://, or http://"
     exit 1
@@ -240,7 +281,10 @@ elif [[ "$SOURCE_TYPE" == "helm-registry" ]]; then
     fi
   done < <(find "$CHART_DIR" -name "Chart.yaml" | awk '{ print length, $0 }' | sort -n | cut -d" " -f2-)
 
-  [[ -z "$CHART_YAML" ]] && { echo "ERROR: Application Chart.yaml not found after helm pull"; exit 1; }
+  [[ -z "$CHART_YAML" ]] && {
+    echo "ERROR: Application Chart.yaml not found after helm pull"
+    exit 1
+  }
   CHART_SRC="$(dirname "$CHART_YAML")"
 
 elif [[ "$SOURCE_TYPE" == "helm-git" ]]; then
@@ -267,7 +311,10 @@ elif [[ "$SOURCE_TYPE" == "helm-git" ]]; then
     CHART_SRC="${CHART_CLONE}/${SOURCE_PATH#/}"
   fi
 
-  [[ -f "${CHART_SRC}/Chart.yaml" ]] || { echo "ERROR: Chart.yaml not found in chart source"; exit 1; }
+  [[ -f "${CHART_SRC}/Chart.yaml" ]] || {
+    echo "ERROR: Chart.yaml not found in chart source"
+    exit 1
+  }
 
 else
   echo "ERROR: unsupported sourceType '${SOURCE_TYPE}' in metadata.yaml"
@@ -293,7 +340,10 @@ if [[ "$STEP3_PUSH_CHART" == "false" ]]; then
   else
     SPEC_REGISTRY=""
     SPEC_REPO_URL="${SPEC_REPO_URL:-${TARGET_REPO}}"
-    [[ -z "$SPEC_REPO_URL" ]] && { echo "ERROR: STEP3_PUSH_CHART=false with helm-git requires SPEC_REPO_URL or TARGET_REPO to be set"; exit 1; }
+    [[ -z "$SPEC_REPO_URL" ]] && {
+      echo "ERROR: STEP3_PUSH_CHART=false with helm-git requires SPEC_REPO_URL or TARGET_REPO to be set"
+      exit 1
+    }
     echo "    SPEC_REPO_URL=${SPEC_REPO_URL}"
   fi
 elif [[ "$TARGET_TYPE" == "helm-registry" ]]; then
@@ -322,7 +372,10 @@ elif [[ "$TARGET_TYPE" == "helm-git" ]]; then
   echo "==> Step 3: Copying helm chart to GitOps repo"
 
   for var in TARGET_REPO TARGET_BRANCH TARGET_TOKEN; do
-    [[ -z "${!var:-}" ]] && { echo "ERROR: $var must be set in import.env for helm-git targetType"; exit 1; }
+    [[ -z "${!var:-}" ]] && {
+      echo "ERROR: $var must be set in import.env for helm-git targetType"
+      exit 1
+    }
   done
 
   SPEC_REGISTRY=""
@@ -344,7 +397,7 @@ elif [[ "$TARGET_TYPE" == "helm-git" ]]; then
     cp -r "${CHART_SRC}/." "$TARGET_PATH/"
 
     git -C "$TARGET_CLONE" add .
-    git -C "$TARGET_CLONE" diff --cached --quiet || \
+    git -C "$TARGET_CLONE" diff --cached --quiet ||
       git -C "$TARGET_CLONE" commit -m "chore: import ${PRODUCT_ID} chart ${CHART_VERSION}"
     git -C "$TARGET_CLONE" push "$TARGET_CLONE_URL" HEAD:"$TARGET_BRANCH"
   fi
@@ -363,31 +416,7 @@ IMAGE_COUNT=$(yq '.spec.catalog.images | length' "$METADATA_FILE")
 if [[ "$STEP4_MIRROR_IMAGES" == "false" ]]; then
   echo "--- Step 4: SKIPPED (STEP4_MIRROR_IMAGES=false)"
 else
-echo "==> Step 4: Mirroring images to Quay"
-
-if [[ "$DRY_RUN" == "true" ]]; then
-  echo "    [DRY RUN] skopeo login ${QUAY_REGISTRY} --username \$QUAY_USERNAME --password \$QUAY_PASSWORD --tls-verify=false"
-else
-  skopeo login "$QUAY_REGISTRY" --username "$QUAY_USERNAME" --password "$QUAY_PASSWORD" --tls-verify=false
-fi
-
-if [[ -n "${PRODUCT_REGISTRY_KEY:-}" ]]; then
-  SRC_CREDS="--src-creds ${PRODUCT_REGISTRY_KEY}"
-else
-  SRC_CREDS=""
-fi
-
-for (( idx=0; idx<IMAGE_COUNT; idx++ )); do
-  SRC_IMAGE=$(yq ".spec.catalog.images[${idx}].source" "$METADATA_FILE")
-  DEST_LINE=$(yq ".spec.catalog.images[${idx}].destination" "$METADATA_FILE")
-
-  # Derive Quay destination from the canonical chart path (destination field)
-  REGISTRY=$(echo "$DEST_LINE" | cut -d'/' -f1)
-  REMAINDER=$(echo "$DEST_LINE" | cut -d'/' -f2-)
-  DEST_IMAGE="${QUAY_REGISTRY}/sovcloud/${REGISTRY}-mirror/${REMAINDER}"
-
-  echo "    pull: ${SRC_IMAGE}"
-  echo "    push: ${DEST_IMAGE}"
+  echo "==> Step 4: Mirroring images to Quay"
 
   if [[ "$DRY_RUN" == "true" ]]; then
     # shellcheck disable=SC2086
@@ -403,7 +432,37 @@ for (( idx=0; idx<IMAGE_COUNT; idx++ )); do
       "docker://${SRC_IMAGE}" \
       "docker://${DEST_IMAGE}"
   fi
-done
+
+  if [[ -n "${PRODUCT_REGISTRY_KEY:-}" ]]; then
+    SRC_CREDS="--src-creds ${PRODUCT_REGISTRY_KEY}"
+  else
+    SRC_CREDS=""
+  fi
+
+  for ((idx = 0; idx < IMAGE_COUNT; idx++)); do
+    SRC_IMAGE=$(yq ".spec.catalog.images[${idx}].source" "$METADATA_FILE")
+    DEST_LINE=$(yq ".spec.catalog.images[${idx}].destination" "$METADATA_FILE")
+
+    # Derive Quay destination from the canonical chart path (destination field)
+    REGISTRY=$(echo "$DEST_LINE" | cut -d'/' -f1)
+    REMAINDER=$(echo "$DEST_LINE" | cut -d'/' -f2-)
+    DEST_IMAGE="${QUAY_REGISTRY}/sovcloud/${REGISTRY}-mirror/${REMAINDER}"
+
+    echo "    pull: ${SRC_IMAGE}"
+    echo "    push: ${DEST_IMAGE}"
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+      # shellcheck disable=SC2086
+      echo "    [DRY RUN] skopeo copy --all ${SRC_CREDS} --dest-tls-verify=false docker://${SRC_IMAGE} docker://${DEST_IMAGE}"
+    else
+      # shellcheck disable=SC2086
+      skopeo copy --all \
+        $SRC_CREDS \
+        --dest-tls-verify=false \
+        "docker://${SRC_IMAGE}" \
+        "docker://${DEST_IMAGE}"
+    fi
+  done
 fi
 
 # ---------------------------------------------------------------------------
@@ -412,63 +471,69 @@ fi
 if [[ "$STEP5_CREATE_BYOP_TEMPLATE" == "false" ]]; then
   echo "--- Step 5: SKIPPED (STEP5_CREATE_BYOP_TEMPLATE=false)"
 else
-echo "==> Step 5: Creating BYOPTemplate CR"
+  echo "==> Step 5: Creating BYOPTemplate CR"
 
-# Encode schema from <vX.X.X>/schema.json
-SCHEMA_FILE="${PRODUCT_DIR}/${PRODUCT_VERSION}/schema.json"
-[[ -f "$SCHEMA_FILE" && -s "$SCHEMA_FILE" ]] || { echo "ERROR: ${PRODUCT_VERSION}/schema.json not found or empty in ${PRODUCT_DIR}"; exit 1; }
-REGISTRATION_SCHEMA=$(base64 -i "$SCHEMA_FILE" | tr -d '\n')
+  # Encode schema from <vX.X.X>/schema.json
+  SCHEMA_FILE="${PRODUCT_DIR}/${PRODUCT_VERSION}/schema.json"
+  [[ -f "$SCHEMA_FILE" && -s "$SCHEMA_FILE" ]] || {
+    echo "ERROR: ${PRODUCT_VERSION}/schema.json not found or empty in ${PRODUCT_DIR}"
+    exit 1
+  }
+  REGISTRATION_SCHEMA=$(base64 -i "$SCHEMA_FILE" | tr -d '\n')
 
-# Build imageMirrors block from metadata.yaml (destination field = canonical chart path)
-IMAGE_MIRRORS=""
-for (( idx=0; idx<IMAGE_COUNT; idx++ )); do
-  DEST_LINE=$(yq ".spec.catalog.images[${idx}].destination" "$METADATA_FILE")
-  REGISTRY=$(echo "$DEST_LINE" | cut -d'/' -f1)
-  REMAINDER=$(echo "$DEST_LINE" | cut -d'/' -f2-)
-  REPO_NO_TAG=$(echo "$REMAINDER" | cut -d':' -f1)
-  MIRROR="${QUAY_REGISTRY}/sovcloud/${REGISTRY}-mirror/${REPO_NO_TAG}"
-  IMAGE_MIRRORS="${IMAGE_MIRRORS}
+  # Build imageMirrors block from metadata.yaml (destination field = canonical chart path)
+  IMAGE_MIRRORS=""
+  for ((idx = 0; idx < IMAGE_COUNT; idx++)); do
+    DEST_LINE=$(yq ".spec.catalog.images[${idx}].destination" "$METADATA_FILE")
+    REGISTRY=$(echo "$DEST_LINE" | cut -d'/' -f1)
+    REMAINDER=$(echo "$DEST_LINE" | cut -d'/' -f2-)
+    REPO_NO_TAG=$(echo "$REMAINDER" | cut -d':' -f1)
+    MIRROR="${QUAY_REGISTRY}/sovcloud/${REGISTRY}-mirror/${REPO_NO_TAG}"
+    IMAGE_MIRRORS="${IMAGE_MIRRORS}
   - source: ${REGISTRY}/${REPO_NO_TAG}
     mirrors:
       - ${MIRROR}
     mirrorByDigest: true"
-done
+  done
 
-# Read listing fields from <vX.X.X>/metadata.yaml
-#   displayName  <- metadata.product
-#   description  <- metadata.shortDescription
-#   category     <- metadata.category
-#   tags         <- metadata.tags (optional)
-#   supportUrl   <- spec.links.docsUrl, falling back to spec.links.productPageUrl
-#   marketingUrl <- spec.links.productPageUrl
-for field in .metadata.product .metadata.shortDescription .metadata.category .spec.links.productPageUrl; do
-  [[ -n "$(yq "${field} // \"\"" "$METADATA_FILE")" ]] || { echo "ERROR: ${field} is required in ${PRODUCT_VERSION}/metadata.yaml"; exit 1; }
-done
-# @json emits double-quoted scalars (valid YAML), so ':' and quotes in the text cannot break the CR
-DISPLAY_NAME=$(yq '.metadata.product | @json' "$METADATA_FILE")
-DESCRIPTION=$(yq '.metadata.shortDescription | @json' "$METADATA_FILE")
-CATEGORY=$(yq '.metadata.category | @json' "$METADATA_FILE")
-TAGS=$(yq '(.metadata.tags // []) | @json' "$METADATA_FILE")
-SUPPORT_URL=$(yq '(.spec.links.docsUrl // .spec.links.productPageUrl) | @json' "$METADATA_FILE")
-MARKETING_URL=$(yq '.spec.links.productPageUrl | @json' "$METADATA_FILE")
+  # Read listing fields from <vX.X.X>/metadata.yaml
+  #   displayName  <- metadata.product
+  #   description  <- metadata.shortDescription
+  #   category     <- metadata.category
+  #   tags         <- metadata.tags (optional)
+  #   supportUrl   <- spec.links.docsUrl, falling back to spec.links.productPageUrl
+  #   marketingUrl <- spec.links.productPageUrl
+  for field in .metadata.product .metadata.shortDescription .metadata.category .spec.links.productPageUrl; do
+    [[ -n "$(yq "${field} // \"\"" "$METADATA_FILE")" ]] || {
+      echo "ERROR: ${field} is required in ${PRODUCT_VERSION}/metadata.yaml"
+      exit 1
+    }
+  done
+  # @json emits double-quoted scalars (valid YAML), so ':' and quotes in the text cannot break the CR
+  DISPLAY_NAME=$(yq '.metadata.product | @json' "$METADATA_FILE")
+  DESCRIPTION=$(yq '.metadata.shortDescription | @json' "$METADATA_FILE")
+  CATEGORY=$(yq '.metadata.category | @json' "$METADATA_FILE")
+  TAGS=$(yq '(.metadata.tags // []) | @json' "$METADATA_FILE")
+  SUPPORT_URL=$(yq '(.spec.links.docsUrl // .spec.links.productPageUrl) | @json' "$METADATA_FILE")
+  MARKETING_URL=$(yq '.spec.links.productPageUrl | @json' "$METADATA_FILE")
 
-CR_NAME="${PRODUCT_ID}-${SOURCE_TYPE}"
-BYOP_NAMESPACE="byop-service-broker"
+  CR_NAME="${PRODUCT_ID}-${SOURCE_TYPE}"
+  BYOP_NAMESPACE="byop-service-broker"
 
-# Build source-type-specific fields
-# CR sourceType reflects where the operator fetches the chart FROM (the target delivery)
-if [[ "$TARGET_TYPE" == "helm-registry" ]]; then
-  SOURCE_FIELDS="  sourceType: helm-registry
+  # Build source-type-specific fields
+  # CR sourceType reflects where the operator fetches the chart FROM (the target delivery)
+  if [[ "$TARGET_TYPE" == "helm-registry" ]]; then
+    SOURCE_FIELDS="  sourceType: helm-registry
   registry: ${SPEC_REGISTRY}
   version: \"${CHART_VERSION}\""
-else
-  SOURCE_FIELDS="  sourceType: helm-git
+  else
+    SOURCE_FIELDS="  sourceType: helm-git
   repoURL: ${SPEC_REPO_URL}
   version: \"${CHART_VERSION}\""
-fi
+  fi
 
-CR_FILE="${WORK_DIR}/byoptemplate-${CR_NAME}.yaml"
-cat > "$CR_FILE" <<EOF
+  CR_FILE="${WORK_DIR}/byoptemplate-${CR_NAME}.yaml"
+  cat >"$CR_FILE" <<EOF
 apiVersion: byop.cloud.ibm.com/v1alpha1
 kind: BYOPTemplate
 metadata:
@@ -488,34 +553,34 @@ ${SOURCE_FIELDS}
   registrationSchema: ${REGISTRATION_SCHEMA}
 EOF
 
-if [[ "$DRY_RUN" == "true" ]]; then
-  echo "    [DRY RUN] would apply:"
-  cat "$CR_FILE"
-  echo "    [DRY RUN] oc apply -f ${CR_FILE}"
-else
-  echo "    Applying ${CR_FILE}"
-  oc apply -f "$CR_FILE"
-fi
+  if [[ "$DRY_RUN" == "true" ]]; then
+    echo "    [DRY RUN] would apply:"
+    cat "$CR_FILE"
+    echo "    [DRY RUN] oc apply -f ${CR_FILE}"
+  else
+    echo "    Applying ${CR_FILE}"
+    oc apply -f "$CR_FILE"
+  fi
 
-# Apply cluster-scoped ImageTagMirrorSet and ImageDigestMirrorSet directly
-if [[ $IMAGE_COUNT -gt 0 ]]; then
-  echo "    Applying cluster ImageTagMirrorSet and ImageDigestMirrorSet for ${PRODUCT_ID}"
+  # Apply cluster-scoped ImageTagMirrorSet and ImageDigestMirrorSet directly
+  if [[ $IMAGE_COUNT -gt 0 ]]; then
+    echo "    Applying cluster ImageTagMirrorSet and ImageDigestMirrorSet for ${PRODUCT_ID}"
 
-  ITMS_ENTRIES=""
-  for (( idx=0; idx<IMAGE_COUNT; idx++ )); do
-    DEST_LINE=$(yq ".spec.catalog.images[${idx}].destination" "$METADATA_FILE")
-    REGISTRY=$(echo "$DEST_LINE" | cut -d'/' -f1)
-    REMAINDER=$(echo "$DEST_LINE" | cut -d'/' -f2-)
-    REPO_NO_TAG=$(echo "$REMAINDER" | cut -d':' -f1)
-    MIRROR="${QUAY_REGISTRY}/sovcloud/${REGISTRY}-mirror/${REPO_NO_TAG}"
-    ITMS_ENTRIES="${ITMS_ENTRIES}
+    ITMS_ENTRIES=""
+    for ((idx = 0; idx < IMAGE_COUNT; idx++)); do
+      DEST_LINE=$(yq ".spec.catalog.images[${idx}].destination" "$METADATA_FILE")
+      REGISTRY=$(echo "$DEST_LINE" | cut -d'/' -f1)
+      REMAINDER=$(echo "$DEST_LINE" | cut -d'/' -f2-)
+      REPO_NO_TAG=$(echo "$REMAINDER" | cut -d':' -f1)
+      MIRROR="${QUAY_REGISTRY}/sovcloud/${REGISTRY}-mirror/${REPO_NO_TAG}"
+      ITMS_ENTRIES="${ITMS_ENTRIES}
     - source: ${REGISTRY}/${REPO_NO_TAG}
       mirrors:
         - ${MIRROR}"
-  done
+    done
 
-  ITMS_IDMS_FILE="${WORK_DIR}/itms-idms-${PRODUCT_ID}.yaml"
-  cat > "$ITMS_IDMS_FILE" <<EOF
+    ITMS_IDMS_FILE="${WORK_DIR}/itms-idms-${PRODUCT_ID}.yaml"
+    cat >"$ITMS_IDMS_FILE" <<EOF
 apiVersion: config.openshift.io/v1
 kind: ImageTagMirrorSet
 metadata:
@@ -530,16 +595,16 @@ metadata:
 spec:
   imageDigestMirrors:${ITMS_ENTRIES}
 EOF
-  if [[ "$DRY_RUN" == "true" ]]; then
-    echo "    [DRY RUN] would apply:"
-    cat "$ITMS_IDMS_FILE"
-    echo "    [DRY RUN] oc apply -f ${ITMS_IDMS_FILE}"
-  else
-    oc apply -f "$ITMS_IDMS_FILE" || echo "WARNING: Failed to apply ITMS/IDMS directly (cluster-scoped admin permissions may be required)"
+    if [[ "$DRY_RUN" == "true" ]]; then
+      echo "    [DRY RUN] would apply:"
+      cat "$ITMS_IDMS_FILE"
+      echo "    [DRY RUN] oc apply -f ${ITMS_IDMS_FILE}"
+    else
+      oc apply -f "$ITMS_IDMS_FILE" || echo "WARNING: Failed to apply ITMS/IDMS directly (cluster-scoped admin permissions may be required)"
+    fi
   fi
-fi
 
-fi  # end Step 5
+fi # end Step 5
 
 # ---------------------------------------------------------------------------
 # Step 6 — Ensure platform owner secret exists in byop-service-broker
@@ -549,7 +614,10 @@ if [[ "$STEP6_CREATE_PLATFORM_OWNER_SECRET" == "false" ]]; then
 else
   echo "==> Step 6: Ensuring platform owner secret 'byop-platform-owner-secret'"
 
-  [[ -z "${SOVEREIGN_CORE_APIKEY:-}" ]] && { echo "ERROR: SOVEREIGN_CORE_APIKEY must be set in import.env for Step 6"; exit 1; } # pragma: allowlist secret
+  [[ -z "${SOVEREIGN_CORE_APIKEY:-}" ]] && { # pragma: allowlist secret
+    echo "ERROR: SOVEREIGN_CORE_APIKEY must be set in import.env for Step 6"
+    exit 1
+  }
 
   if [[ "$DRY_RUN" == "true" ]]; then
     echo "    [DRY RUN] oc create secret generic byop-platform-owner-secret --from-literal=apiKey=\$SOVEREIGN_CORE_APIKEY --namespace ${BYOP_NAMESPACE} --dry-run=client -o yaml | oc apply -f -"
@@ -568,14 +636,14 @@ fi
 if [[ "$STEP7_REGISTER_TARGET_REPO" == "false" ]]; then
   echo "--- Step 7: SKIPPED (STEP7_REGISTER_TARGET_REPO=false)"
 else
-echo "==> Step 7: Registering GitOps repo with ArgoCD"
+  echo "==> Step 7: Registering GitOps repo with ArgoCD"
 
-ARGOCD_SECRET_NAME="argocd-repo-byop-gitops"
-ARGOCD_NAMESPACE="${ARGOCD_NAMESPACE:-openshift-gitops}"
+  ARGOCD_SECRET_NAME="argocd-repo-byop-gitops"
+  ARGOCD_NAMESPACE="${ARGOCD_NAMESPACE:-openshift-gitops}"
 
-# Build and apply the secret (HTTPS token-based)
-ARGOCD_SECRET_FILE="${WORK_DIR}/argocd-repo-secret.yaml"
-cat > "$ARGOCD_SECRET_FILE" <<ARGOEOF
+  # Build and apply the secret (HTTPS token-based)
+  ARGOCD_SECRET_FILE="${WORK_DIR}/argocd-repo-secret.yaml"
+  cat >"$ARGOCD_SECRET_FILE" <<ARGOEOF
 apiVersion: v1
 kind: Secret
 metadata:
@@ -590,14 +658,14 @@ stringData:
   password: ${TARGET_TOKEN}
 ARGOEOF
 
-if [[ "$DRY_RUN" == "true" ]]; then
-  echo "    [DRY RUN] would apply:"
-  cat "$ARGOCD_SECRET_FILE"
-  echo "    [DRY RUN] oc apply -f ${ARGOCD_SECRET_FILE}"
-else
-  oc apply -f "$ARGOCD_SECRET_FILE"
-  echo "    ArgoCD repo secret '${ARGOCD_SECRET_NAME}' applied to namespace '${ARGOCD_NAMESPACE}'"
-fi
+  if [[ "$DRY_RUN" == "true" ]]; then
+    echo "    [DRY RUN] would apply:"
+    cat "$ARGOCD_SECRET_FILE"
+    echo "    [DRY RUN] oc apply -f ${ARGOCD_SECRET_FILE}"
+  else
+    oc apply -f "$ARGOCD_SECRET_FILE"
+    echo "    ArgoCD repo secret '${ARGOCD_SECRET_NAME}' applied to namespace '${ARGOCD_NAMESPACE}'"
+  fi
 
 fi
 
@@ -608,10 +676,10 @@ fi
 if [[ "$STEP8_CREATE_ACM_PLACEMENT_RESOURCES" == "false" ]]; then
   echo "--- Step 8: SKIPPED (STEP8_CREATE_ACM_PLACEMENT_RESOURCES=false)"
 else
-echo "==> Step 8: Ensuring ACM ManagedClusterSetBinding / Placement / PlacementBinding"
+  echo "==> Step 8: Ensuring ACM ManagedClusterSetBinding / Placement / PlacementBinding"
 
-ACM_MANIFEST="${WORK_DIR}/acm-placement.yaml"
-cat > "$ACM_MANIFEST" <<ACMEOF
+  ACM_MANIFEST="${WORK_DIR}/acm-placement.yaml"
+  cat >"$ACM_MANIFEST" <<ACMEOF
 apiVersion: cluster.open-cluster-management.io/v1beta2
 kind: ManagedClusterSetBinding
 metadata:
@@ -661,14 +729,14 @@ subjects:
     name: byop-image-mirror-policy
 ACMEOF
 
-if [[ "$DRY_RUN" == "true" ]]; then
-  echo "    [DRY RUN] would apply:"
-  cat "$ACM_MANIFEST"
-  echo "    [DRY RUN] oc apply -f ${ACM_MANIFEST}"
-else
-  oc apply -f "$ACM_MANIFEST"
-  echo "    ACM placement resources applied to namespace '${BYOP_NAMESPACE}'"
-fi
+  if [[ "$DRY_RUN" == "true" ]]; then
+    echo "    [DRY RUN] would apply:"
+    cat "$ACM_MANIFEST"
+    echo "    [DRY RUN] oc apply -f ${ACM_MANIFEST}"
+  else
+    oc apply -f "$ACM_MANIFEST"
+    echo "    ACM placement resources applied to namespace '${BYOP_NAMESPACE}'"
+  fi
 
 fi
 

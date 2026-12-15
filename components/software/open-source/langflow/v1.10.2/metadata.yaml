@@ -40,7 +40,7 @@ spec:
     brokerType: platform
     sourceType: helm-registry
     sourceRepo: https://langflow-ai.github.io/langflow-helm-charts
-    chartName: "langflow-ide"     
+    chartName: "langflow-ide"
     chartVersion: "0.1.2"
     name: langflowide
     images:

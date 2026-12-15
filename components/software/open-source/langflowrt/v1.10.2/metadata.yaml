@@ -41,7 +41,7 @@ spec:
     sourceType: helm-registry
     sourceRepo: https://langflow-ai.github.io/langflow-helm-charts
     chartName: "langflow-runtime"
-    chartVersion: "0.1.1" 
+    chartVersion: "0.1.1"
     name: langflowruntime
     images:
       # langflow — headless backend runtime workload
