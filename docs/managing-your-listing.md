@@ -20,10 +20,10 @@ Use this process to correct a field, add a newly obtained certification, update 
 
 2. Edit the relevant `metadata.yaml` in-place.
 
-3. Run the local validation script:
+3. Run the local checks and fix any problem they report (see [PR validation](pr-validation.md)):
 
    ```bash
-   ./scripts/validate-local.sh
+   pre-commit run --all-files
    ```
 
 4. Open a PR against `main` with the title format:

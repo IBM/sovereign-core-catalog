@@ -1,0 +1,73 @@
+# Local quality gate. The same hooks run in CI:
+#   .github/workflows/code-quality.yaml     lint, format, secret scan
+#   .github/workflows/schema-validation.yaml  validate-schemas hook
+#
+#   Install once:  pip install pre-commit && pre-commit install
+#   Run on all:    pre-commit run --all-files
+#   Update revs:   pre-commit autoupdate
+#
+# Every rev is a release tag. Review `pre-commit autoupdate` diffs before merging.
+minimum_pre_commit_version: "3.5.0"
+
+# temp/: untracked reference repos. chart/templates/: Go templating, not valid YAML.
+exclude: ^(temp/|components/.*/chart/templates/)
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+        exclude: \.svg$  # SVG files: final newline not required
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict, -c, .yamllint.yaml]
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        args: [--severity=warning]
+
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.14.1-1
+    hooks:
+      - id: shfmt
+        # -d: show diff and fail instead of rewriting. indent and case indent come from .editorconfig.
+        args: [-d]
+
+  # Schema check. pre-commit builds a private Python environment with the packages below,
+  # so contributors install nothing extra. CI runs the same hook (Schema Validation workflow).
+  - repo: local
+    hooks:
+      - id: validate-schemas
+        name: validate catalog files against schemas
+        entry: python scripts/validate_schemas.py
+        language: python
+        additional_dependencies: ["jsonschema==4.26.0", "PyYAML==6.0.4", "referencing==0.37.0"]
+        files: ^((components|companies|schemas)/.*\.(yaml|json)|scripts/validate_schemas\.py)$
+        pass_filenames: false  # always checks the whole catalog, so a bad companyRef is never missed
+
+  - repo: https://github.com/ibm/detect-secrets
+    rev: 0.13.1+ibm.64.dss
+    hooks:
+      - id: detect-secrets  # pragma: whitelist secret
+        # Scan with all plugins against the audited baseline.
+        # Preview with: pre-commit run detect-secrets --all-files
+        args: [--baseline, .secrets.baseline, --use-all-plugins]

@@ -2,3 +2,4 @@
 *.env
 temp/
 scripts/import.env
+__pycache__/

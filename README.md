@@ -75,7 +75,7 @@ Two-step model: company identity first, component listing second.
 
 ```
 sovereign-core-catalog/
-├── .github/workflows/            # CI validation — runs on every PR
+├── .github/workflows/            # CI — code quality and schema validation on every PRs
 ├── companies/                    # WHO you are — one profile per organisation
 │   └── <company-slug>/
 │       └── profile.yaml          # Jurisdiction, certifications, contact
@@ -83,7 +83,8 @@ sovereign-core-catalog/
 │   ├── software/                 # K8s operators, Helm charts, apps
 │   │   └── <company>/<product>/
 │   │       ├── <version>/
-│   │       │   └── metadata.yaml
+│   │       │   ├── metadata.yaml
+│   │       │   └── schema.json       # Open-source products only (imported into the platform via BYOP)
 │   │       └── sovereigncore_ext/helm/
 │   │           └── values-mapping.yaml   # One-click deploy overlay
 │   ├── ai-models/                # Foundation models & weights
@@ -96,7 +97,7 @@ sovereign-core-catalog/
 │       └── <company>/
 │           └── profile.yaml
 ├── schemas/                      # JSON Schema — one per resource kind
-├── scripts/                      # Local validation before opening PR
+├── scripts/                      # Catalog import tooling
 └── docs/                         # Governance, onboarding, and briefing docs
 ```
 
@@ -106,7 +107,7 @@ sovereign-core-catalog/
 
 ## Asset lifecycle states
 
-Every catalog entry carries a `lifecycleStatus` field that controls visibility and deployment eligibility. Transitions are enforced by the CI pipeline — a PR cannot set `approved` directly without passing through `review` first.
+Every catalog entry carries a `lifecycleStatus` field that controls visibility and deployment eligibility. CI checks that the value is one of the allowed states. The order of transitions (`draft` → `review` → `approved`) is controlled by IBM review of each PR.
 
 | State | Storefront | Deployable | Description |
 |---|---|---|---|
@@ -123,15 +124,36 @@ Every catalog entry carries a `lifecycleStatus` field that controls visibility a
 ### Three-stage partner contribution
 
 **Stage 1 — Join: submit your company profile**
-Fork repo → create `companies/<your-slug>/profile.yaml` → run `./scripts/validate-local.sh` → open PR titled `[Company Join] Your Company Name`. Must be merged before any component PR.
+Fork repo → create `companies/<your-slug>/profile.yaml` → run `pre-commit run --all-files` and fix any problem it reports (see [Validation](#validation)) → open PR titled `[Company Join] Your Company Name`. Must be merged before any component PR.
 
 **Stage 2 — List: propose a component**
-Create `components/<type>/<your-slug>/<product>/<version>/metadata.yaml` → validate locally → open PR titled `[New Listing] Software: Acme — ProductName v1.0`. CI validates schema automatically. See the [proposing a component guide](https://github.com/IBM/sovereign-core-catalog/blob/main/docs/proposing-a-component.md) for the full PR format and structure.
+Create `components/<type>/<your-slug>/<product>/<version>/metadata.yaml` → run `pre-commit run --all-files` (it includes the schema check) and fix any problem it reports (see [Validation](#validation)) → open PR titled `[New Listing] Software: Acme — ProductName v1.0`. See the [proposing a component guide](https://github.com/IBM/sovereign-core-catalog/blob/main/docs/proposing-a-component.md) for the full PR format and structure.
 
 **Stage 3 — Maintain: keep your listing current**
 New version? Add a new `<version>/` folder via PR. Deprecating? Update `lifecycleStatus: deprecated`. Withdrawing? Set `lifecycleStatus: retired`. All changes via PR — never direct push to main.
 
-> **CI validation runs automatically on every PR** — schema correctness, required fields, taxonomy vocabulary, secrets scan, broken reference check. Human IBM review only after CI passes.
+> **Two CI workflows run automatically on pull requests:**
+> - **Code Quality** (every PR) — formatting, lint, whitespace, line endings, and secret scan.
+> - **Schema Validation** (PRs that change YAML under `components/`, `companies/` or `schemas/`) — schema correctness, required fields, allowed values for taxonomy fields, and `companyRef` targets.
+>
+> Human IBM review happens only after CI passes. Run the same checks locally first, so CI does not fail your PR (see [Validation](#validation)).
+
+---
+
+## Validation
+
+Check your files on your own machine before you open a PR. CI runs the same rules and blocks the merge if they fail, so fixing problems locally saves a round trip.
+
+**You need two things: Python and `pre-commit`. You run one command.** It checks lint, format, secrets and schema values together. Everything else is installed for you automatically.
+
+- **Local setup (once):** clone your fork, then run `python -m pip install pre-commit==4.7.0`, `pre-commit --version` (should print `pre-commit 4.7.0`) and `pre-commit install`. Step-by-step instructions, including Windows notes, are in [Set up pre-commit](docs/pr-validation.md#set-up-pre-commit-on-your-machine-once). Official documentation: [pre-commit.com](https://pre-commit.com/#intro).
+- **Local check, before every PR:** `pre-commit run --all-files` runs whitespace, line-ending, YAML lint, shell lint and format, secret-scan and schema checks. Whitespace and line-ending fixes are applied automatically, so re-stage and commit again. The other checks only report, so fix those yourself, or ask an AI coding agent to fix them. The first run downloads the tools and takes a minute or two. You do not need Node.js or any other tool.
+- **CI:** Two GitHub Actions workflows run on pull requests and use the same hooks from the same `.pre-commit-config.yaml`, so skipping the local hooks (`--no-verify`) does not bypass them. `Code Quality` runs on every PR. `Schema Validation` runs when YAML under `components/`, `companies/` or `schemas/` changes, and checks all metadata, profile and Helm mapping files against the schemas.
+- **Cannot install anything?** Open the PR anyway. CI reports the same problems, and you fix them and push again.
+
+See **[PR validation](docs/pr-validation.md)** for the full flow, how to read and fix each failure (by hand or with an AI agent), and what each check proves.
+
+Refer to `schemas/` for field constraints per component type and `schemas/samples/` for annotated starter templates.
 
 ---
 

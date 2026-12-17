@@ -43,9 +43,9 @@ spec:
     chartVersion: "0.28.1"
     name: vault
     images:
-      - source: docker.io/hashicorp/vault:1.17.2        
+      - source: docker.io/hashicorp/vault:1.17.2
         destination: docker.io/hashicorp/vault:1.17.2
-      - source: docker.io/hashicorp/vault-k8s:1.4.2     
+      - source: docker.io/hashicorp/vault-k8s:1.4.2
         destination: docker.io/hashicorp/vault-k8s:1.4.2
   links:
     docsUrl: "https://developer.hashicorp.com/vault/docs"

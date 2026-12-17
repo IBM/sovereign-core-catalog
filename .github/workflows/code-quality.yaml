@@ -1,0 +1,63 @@
+# Runs the same hooks as .pre-commit-config.yaml, so skipping the local
+# hook (git commit --no-verify) does not bypass the checks.
+name: Code Quality
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run.
+# Runs on main are never cancelled, so every merge keeps its own result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install pre-commit
+        id: install-pre-commit
+        run: python -m pip install --no-cache-dir pre-commit==4.7.0
+
+      # Cache hook tools. The key changes when .pre-commit-config.yaml changes.
+      - name: Cache pre-commit environments
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+          restore-keys: |
+            pre-commit-${{ runner.os }}-
+
+      # Secret scan:
+      # - detect-secrets: fails on any new secret not in .secrets.baseline.
+      - name: Secret scan
+        run: pre-commit run detect-secrets --all-files --show-diff-on-failure --color=always
+
+      # Lint and format checks:
+      # Schema validation is skipped here because the Schema Validation workflow runs it.
+      # - pre-commit-hooks: whitespace, line endings, YAML/JSON syntax, shebangs, private keys, large files.
+      # - yamllint: YAML style and syntax.
+      # - shellcheck: shell script bugs and bad practices.
+      # - shfmt: shell script formatting (diff only, no rewrite).
+      # Runs even if the secret scan failed so all problems show at once, provided setup succeeded.
+      - name: Lint and format
+        if: (!cancelled()) && steps.install-pre-commit.outcome == 'success'
+        env:
+          SKIP: detect-secrets,validate-schemas  # detect-secrets ran above; validate-schemas has its own workflow
+        run: pre-commit run --all-files --show-diff-on-failure --color=always

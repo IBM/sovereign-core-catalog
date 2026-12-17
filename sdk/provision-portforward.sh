@@ -16,11 +16,14 @@ PF_PID=$!
 trap 'kill "${PF_PID}" 2>/dev/null; wait "${PF_PID}" 2>/dev/null' EXIT
 
 # Wait for the port to be ready
-for i in {1..10}; do
+for _ in {1..10}; do
   nc -z localhost "${LOCAL_PORT}" 2>/dev/null && break
   sleep 0.5
 done
-nc -z localhost "${LOCAL_PORT}" 2>/dev/null || { echo "ERROR: port-forward did not become ready"; exit 1; }
+nc -z localhost "${LOCAL_PORT}" 2>/dev/null || {
+  echo "ERROR: port-forward did not become ready"
+  exit 1
+}
 
 echo "    Ready — broker reachable at https://localhost:${LOCAL_PORT}"
 echo ""

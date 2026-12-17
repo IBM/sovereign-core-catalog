@@ -31,8 +31,14 @@ PRODUCTS_FILE="${1:-${SCRIPT_DIR}/products.txt}"
 # ---------------------------------------------------------------------------
 # Validate prerequisites
 # ---------------------------------------------------------------------------
-[[ -x "$IMPORT_SH" ]] || { echo "ERROR: import.sh not found or not executable at ${IMPORT_SH}"; exit 1; }
-[[ -f "$PRODUCTS_FILE" ]] || { echo "ERROR: products file not found: ${PRODUCTS_FILE}"; exit 1; }
+[[ -x "$IMPORT_SH" ]] || {
+  echo "ERROR: import.sh not found or not executable at ${IMPORT_SH}"
+  exit 1
+}
+[[ -f "$PRODUCTS_FILE" ]] || {
+  echo "ERROR: products file not found: ${PRODUCTS_FILE}"
+  exit 1
+}
 
 # ---------------------------------------------------------------------------
 # Parse products file
@@ -45,7 +51,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   # Skip blank lines and comments
   [[ -z "$line" || "$line" == \#* ]] && continue
   PRODUCTS+=("$line")
-done < "$PRODUCTS_FILE"
+done <"$PRODUCTS_FILE"
 
 if [[ ${#PRODUCTS[@]} -eq 0 ]]; then
   echo "ERROR: no products found in ${PRODUCTS_FILE}"
@@ -67,7 +73,7 @@ FAIL=()
 
 for entry in "${PRODUCTS[@]}"; do
   # Split into product name and optional version
-  read -r product version <<< "$entry"
+  read -r product version <<<"$entry"
 
   echo "------------------------------------------"
   if [[ -n "${version:-}" ]]; then

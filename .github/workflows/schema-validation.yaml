@@ -1,0 +1,60 @@
+# Checks every metadata, profile and Helm mapping file against its JSON schema in schemas/.
+# Runs the validate-schemas hook from .pre-commit-config.yaml, the same check a contributor
+# runs locally with `pre-commit run --all-files`. The logic is in scripts/validate_schemas.py.
+name: Schema Validation
+
+# Only runs when catalog data, schemas or this workflow change.
+"on":
+  pull_request:
+    paths:
+      - "components/**/*.yaml"
+      - "components/**/*.json"
+      - "companies/**/*.yaml"
+      - "schemas/**/*.yaml"
+      - "scripts/validate_schemas.py"
+      - ".pre-commit-config.yaml"
+  push:
+    branches: [main]
+    paths:
+      - "components/**/*.yaml"
+      - "components/**/*.json"
+      - "companies/**/*.yaml"
+      - "schemas/**/*.yaml"
+      - "scripts/validate_schemas.py"
+      - ".pre-commit-config.yaml"
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run.
+# Runs on main are never cancelled, so every merge keeps its own result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The hook runs three checks (see scripts/validate_schemas.py):
+  #   1. Every metadata, profile and Helm mapping file matches its schema.
+  #   2. Open-source products with spec.catalog have a valid schema.json next to metadata.yaml.
+  #   3. Every companyRef points to an existing companies/<slug>/profile.yaml.
+  # Each problem shows as an error annotation on the file in the pull request.
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install pre-commit
+        run: python -m pip install --no-cache-dir pre-commit==4.7.0
+
+      # pre-commit builds the hook's Python environment (jsonschema, PyYAML, referencing).
+      - name: Validate against schemas
+        run: pre-commit run validate-schemas --all-files --color=always

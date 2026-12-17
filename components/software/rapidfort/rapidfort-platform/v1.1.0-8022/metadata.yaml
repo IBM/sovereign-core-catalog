@@ -1,4 +1,3 @@
-
 apiVersion: sovereign-catalog.io/v1alpha1
 kind: SoftwareListing
 metadata:
