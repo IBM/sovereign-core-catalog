@@ -148,6 +148,9 @@ what to fix. See [step 3](#3-fix-what-is-reported).
 |---|---|
 | Fix a broken or out-of-date hook cache (new hook versions are fetched automatically after you pull `main`) | `pre-commit clean` then `pre-commit run --all-files` |
 | Run only one hook | `pre-commit run yamllint --all-files` |
+| Run the IBM secret scan (`detect-secrets`) locally | `pre-commit run detect-secrets --all-files --show-diff-on-failure --color=always` |
+| Run only the schema check (`validate-schemas`), which is what the GitHub Action does | `pre-commit run validate-schemas --all-files --color=always` |
+| Run every rule in `.pre-commit-config.yaml` | `pre-commit run --all-files --show-diff-on-failure --color=always` |
 | Run on the files you changed only | `pre-commit run --files <file> [<file> ...]` |
 | Remove the git hook | `pre-commit uninstall` |
 
@@ -197,6 +200,7 @@ Each file type is checked against its own schema:
 | Hardware `metadata.yaml` | `hardware-metadata-schema.yaml` |
 | Service `metadata.yaml` | `service-metadata-schema.yaml` |
 | AI model `metadata.yaml` | `model-metadata-schema.yaml` |
+| Golden pattern `metadata.yaml` | `golden-pattern-metadata-schema.yaml` |
 | Company `profile.yaml` | `company-profile-schema.yaml` |
 | Helm `values-mapping.yaml` | `sovereigncore-helm-mapping-schema.yaml` |
 

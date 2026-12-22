@@ -90,8 +90,11 @@ sovereign-core-catalog/
 │   ├── hardware/                 # GPUs, servers, storage, HSMs
 │   │   └── <company>/<product>/
 │   │       └── metadata.yaml
-│   └── services/                 # MSPs, hosting, SI, audit partners
-│       └── <company>/<service>/
+│   ├── services/                 # MSPs, hosting, SI, audit partners
+│   │   └── <company>/<service>/
+│   │       └── metadata.yaml
+│   └── golden-patterns/          # Reviewed step-by-step reference guides (guide lives in docs/golden-pattern/)
+│       └── <company>/<pattern>/
 │           └── metadata.yaml
 ├── schemas/                      # YAML schemas — one per resource kind (machine-readable)
 │   └── samples/                  # Annotated contributor templates — one per resource kind

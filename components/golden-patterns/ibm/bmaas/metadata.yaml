@@ -1,0 +1,34 @@
+apiVersion: sovereign-catalog.io/v1alpha1
+kind: GoldenPattern
+metadata:
+  companyRef: "companies/ibm"
+  name: "Bare Metal as a Service (BMaaS)"
+  shortDescription: "A step-by-step golden pattern for turning registered physical servers into a self-service bare metal offering on Sovereign Core, covering hardware selection, BIOS, OS and the request lifecycle."
+  fullDescription: |-
+    This golden pattern shows Sovereign Core platform engineers how to build Bare Metal as a Service (BMaaS) as a core service, next to Cluster as a Service (CaaS). BMaaS is modelled on CaaS and uses the same ACM API layer. It starts with the same two steps: connect to the hardware through a Redfish BMC, and boot it from an ISO.
+
+    The pattern is built around three decisions that drive every request:
+    - Which hardware: a host class, verified over Redfish.
+    - BIOS or no BIOS: as delivered, portable flags, or a named profile.
+    - OS or no OS: none, an OS ISO, or an OpenShift node.
+
+    The guide then walks through the request resource, IAM roles, the provider and tenant wizards, tenant networks, and the Add, Query and Remove lifecycle. It also explains how BMaaS relates to CaaS, why BMaaS is set up before CaaS, and how the two share a host pool. It ends with the final configuration reference, a checklist and a list of open items.
+
+    The pattern is a draft for review. BMaaS service internals are marked as proposed, assumed or to be verified, and known platform gaps are called out. Companion guides cover the OS ISO, no OS, and GPU and storage variants.
+  sovereignCoreRelevance: "Bare metal gives tenants full control of the hardware that runs their workloads, which matters for regulated and sovereign environments. The pattern keeps provisioning inside the customer's own boundary: hosts are verified out of band over Redfish, tenants choose only from provider-published options, and removal includes ordered teardown, access revocation and firmware reset."
+  industries: ["government", "bfsi", "healthcare", "energy", "telco", "sovereign_ai"]
+  intendedUsers:
+    [
+      "Platform engineers",
+      "Infrastructure teams",
+      "Enterprise architects",
+    ]
+  lifecycleStatus: "approved"
+  storefrontVisibility: "public"
+  availabilityState: "technical_assets_available"
+spec:
+  guide: "docs/golden-pattern/bmaas-golden-pattern/bmaas_golden_pattern.md"
+  companionGuides:
+    - "docs/golden-pattern/bmaas-golden-pattern/bmaas_case_os_iso.md"
+    - "docs/golden-pattern/bmaas-golden-pattern/bmaas_case_no_os.md"
+    - "docs/golden-pattern/bmaas-golden-pattern/bmaas_case_gpu_storage.md"

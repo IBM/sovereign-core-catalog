@@ -1,0 +1,104 @@
+# ============================================================
+# GOLDEN PATTERN TEMPLATE
+# File location: components/golden-patterns/<company-slug>/<pattern-slug>/metadata.yaml
+# Schema:        schemas/golden-pattern-metadata-schema.yaml
+#
+# FIELD CLASSIFICATION KEY
+#   [FIXED]       Copy exactly as shown — do not change
+#   [MANDATORY]   Must be present — CI will reject without it
+#   [RECOMMENDED] Strongly advised; reviewers may request it
+#   [OPTIONAL]    Include only when applicable
+#
+# USE THIS TEMPLATE FOR
+#   Reviewed, step-by-step reference guides that show how to build or integrate
+#   a capability on Sovereign Core (for example, a core service or an IAM
+#   integration). A golden pattern is documentation, not a deployable product.
+#   For deployable software use software-metadata-sample.yaml instead.
+#
+# DIRECTORY NAMING
+#   - <company-slug> : the author's company slug (must match companies/ folder)
+#   - <pattern-slug> : lowercase, hyphen-separated pattern identifier
+#   Golden patterns have NO version directory.
+#   Example path: components/golden-patterns/ibm/bmaas/metadata.yaml
+#
+# GUIDE LOCATION
+#   Put the guide in docs/golden-pattern/<pattern-slug>/ and point spec.guide at it.
+#
+# PREREQUISITES
+#   The author's company profile must be merged into main before this
+#   PR can be reviewed. See companies/<slug>/profile.yaml.
+# ============================================================
+
+# [FIXED] API version — do not change
+apiVersion: sovereign-catalog.io/v1alpha1
+
+# [FIXED] Resource kind — do not change
+kind: GoldenPattern
+
+# ------------------------------------------------------------
+# METADATA SECTION
+# Storefront identity, discoverability, and lifecycle fields.
+# ------------------------------------------------------------
+metadata:
+  # [MANDATORY] Path to the author's merged company profile
+  # Pattern: companies/<company-slug>
+  companyRef: "companies/<company-slug>"
+
+  # [MANDATORY] Display name of the golden pattern
+  name: "<Golden Pattern Display Name>"
+
+  # [MANDATORY] 1–2 sentence summary shown on storefront cards and carousels
+  shortDescription: "<Short summary of what the pattern shows and for whom.>"
+
+  # [MANDATORY] Full description for the detail view
+  # Cover: what the pattern covers, the decisions it walks through, who it is for,
+  #        and what the reader can build with it
+  fullDescription: "<Detailed description of the pattern.>"
+
+  # [MANDATORY] Why this pattern matters on Sovereign Core
+  sovereignCoreRelevance: "<Explanation of why this pattern is relevant to sovereign
+    or regulated customers.>"
+
+  # [MANDATORY] Target industry segments (list ALL that apply)
+  # Allowed values:
+  #   government | bfsi | healthcare | telco | energy | sovereign_ai |
+  #   vmware_modernization | manufacturing | regulated_industries
+  industries:
+    - "<industry>"
+
+  # [MANDATORY] Primary user roles or personas who will use this pattern
+  # Free-text strings, for example: "Platform engineers", "Enterprise architects"
+  intendedUsers:
+    - "<Role>"
+
+  # [MANDATORY] Semantic availability state for storefront display
+  # Allowed values (choose ONE):
+  #   available_central_it | byop_ready | technical_assets_available | discoverable_only
+  availabilityState: "<availabilityState>"
+
+  # [MANDATORY] Current lifecycle state of this catalog entry
+  # Allowed values: draft | review | approved | deprecated | retired
+  # Use "draft" when submitting — IBM reviewers promote on merge.
+  lifecycleStatus: "draft"
+
+  # [MANDATORY] Controls whether this entry appears in the public storefront
+  # Allowed values: public | unlisted | private
+  storefrontVisibility: "public"
+
+# ------------------------------------------------------------
+# SPEC SECTION
+# Guide location and links.
+# ------------------------------------------------------------
+spec:
+  # [MANDATORY] Repository path of the main guide
+  # Must be a Markdown file under docs/golden-pattern/<pattern-slug>/
+  guide: "docs/golden-pattern/<pattern-slug>/<guide-file>.md"
+
+  # [OPTIONAL] Variant or companion guides that extend the main guide
+  # companionGuides:
+  #   - "docs/golden-pattern/<pattern-slug>/<variant-file>.md"
+
+  # [OPTIONAL] Links block — remove entirely if not applicable
+  # links:
+  #   docsUrl: "https://www.example.com/docs/my-pattern"
+  #   productPageUrl: "https://www.example.com/my-capability"

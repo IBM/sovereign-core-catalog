@@ -106,7 +106,7 @@ Once approved and merged, your company is a member of the community and your `co
 
 | Action | Next step |
 |---|---|
-| List a software, hardware, AI model, or service | See [Proposing a component](proposing-a-component.md) |
+| List a software, hardware, AI model, service, or golden pattern | See [Proposing a component](proposing-a-component.md) |
 | Update your profile (new cert, address change, etc.) | See [Managing your listing](managing-your-listing.md) |
 | Leave the community | See [Managing your listing — Opting out](managing-your-listing.md#opting-out) |
 

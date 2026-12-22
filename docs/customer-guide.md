@@ -29,6 +29,7 @@ The catalog is organised by component category. Start by browsing the directory 
 | Hardware | `components/hardware/` | Servers, GPUs, storage, and network hardware |
 | AI Models | `components/ai-models/` | Foundation model listings with hardware requirements |
 | Services | `components/services/` | Hosting providers, system integrators, MSPs, auditors |
+| Golden Patterns | `components/golden-patterns/` | Reviewed step-by-step reference guides for building or integrating a capability on Sovereign Core |
 
 Each company directory under a category is namespaced by the company's `slug`. Within it, you will find one directory per product or service, each containing a `metadata.yaml` (software adds versioned subdirectories).
 
@@ -182,6 +183,7 @@ The specifics of the artifact mirroring process and deployment engine API are **
 | Find a hardware component | `components/hardware/` |
 | Find a hosting or SI partner | `components/services/` |
 | Find an AI model | `components/ai-models/` |
+| Find a reference guide (golden pattern) | `components/golden-patterns/` |
 | Get a vendor's contact email | `companies/<slug>/profile.yaml` → `spec.contact.partnerEmail` |
 | Check a vendor's jurisdiction | `companies/<slug>/profile.yaml` → `spec.jurisdiction` |
 | Check a product's airgap status | Component `metadata.yaml` → `spec.architecture.airgapReady` |
