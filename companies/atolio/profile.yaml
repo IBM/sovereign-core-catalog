@@ -1,0 +1,13 @@
+apiVersion: sovereign-catalog.io/v1alpha1
+kind: CompanyProfile
+metadata:
+  slug: "atolio"
+  displayName: "Atolio, Inc."
+  aboutDescription: "Atolio is the sovereign context layer for enterprise AI: permission-aware search and context that runs entirely inside the customer's own cloud or Kubernetes environment."
+spec:
+  jurisdiction:
+    corporateHQ: "USA"
+    ultimateParentCompanyHQ: "USA"
+  contact:
+    website: "https://www.atolio.com"
+    partnerEmail: "partners@atolio.com"
