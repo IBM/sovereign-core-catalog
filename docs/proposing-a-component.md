@@ -1,6 +1,6 @@
 # Proposing a component listing
 
-This guide explains how a member company submits a new component — software, hardware, AI model, or service — to the IBM Sovereign Core public catalog. Each listing is merged via a **Pull Request reviewed by IBM maintainers**.
+This guide explains how a member company submits a new component — software, hardware, AI model, service, or golden pattern — to the IBM Sovereign Core public catalog. Each listing is merged via a **Pull Request reviewed by IBM maintainers**.
 
 > **Prerequisite:** Your company must already have a merged Company Profile before submitting a component. If you have not joined yet, see [Joining the community](joining-the-community.md) first.
 
@@ -10,7 +10,7 @@ This guide explains how a member company submits a new component — software, h
 
 A component listing is a structured YAML metadata file that describes a product's sovereignty posture, technical architecture, and deployment characteristics. It does **not** contain binaries — all actual artifacts (container images, Helm charts, model weights) remain in your own external registries. The listing is a pointer and a set of validated declarations.
 
-There are four component categories:
+There are five component categories:
 
 | Category | Directory | Metadata file |
 |---|---|---|
@@ -18,6 +18,7 @@ There are four component categories:
 | Hardware (servers, GPUs, accelerators) | `components/hardware/<slug>/<product>/` | `metadata.yaml` |
 | AI Models (foundation models, weights) | `components/ai-models/<slug>/<model>/` | `metadata.yaml` |
 | Services (hosting, SI, audit, consulting) | `components/services/<slug>/<service>/` | `metadata.yaml` |
+| Golden patterns (reference guides) | `components/golden-patterns/<slug>/<pattern>/` | `metadata.yaml` |
 
 ---
 
@@ -31,6 +32,7 @@ Determine which category applies to your product:
 - **Hardware** — Physical infrastructure components: GPU cards, servers, storage appliances, network hardware.
 - **AI Models** — Foundation model weights or fine-tuned derivatives. The listing points to an external weights repository (e.g., OCI registry or HuggingFace).
 - **Services** — Non-product offerings: managed hosting, system integration, security auditing, training, or MSP operations.
+- **Golden patterns** — Reviewed, step-by-step reference guides that show how to build or integrate a capability on Sovereign Core. The listing points to a guide in `docs/golden-pattern/<pattern>/` and has no version directory.
 
 ### 2. Fork and branch
 
@@ -52,14 +54,14 @@ Every metadata file must contain:
 
 ```yaml
 apiVersion: sovereign-catalog.io/v1alpha1
-kind: <SoftwareListing | HardwareProfile | ModelListing | ServiceProfile>
+kind: <SoftwareListing | HardwareProfile | ModelListing | ServiceProfile | GoldenPattern>
 metadata:
   companyRef: "companies/<your-company-slug>"   # must point to your merged company profile
   vendor: "<Your Company Display Name>"
   product: "<Product Name>"
 ```
 
-A `spec.jurisdiction` block (with `hq`) is also required in every hardware, service and AI model file, and in every software file except open-source components (`spec.openSource.enabled: true`) with no clear single owner (the block may be omitted there). See the YAML schemas under `schemas/` for the full per-category field requirements, and the annotated starter templates under `schemas/samples/` for examples.
+A `spec.jurisdiction` block (with `hq`) is also required in every hardware, service and AI model file (golden patterns have no jurisdiction block), and in every software file except open-source components (`spec.openSource.enabled: true`) with no clear single owner (the block may be omitted there). See the YAML schemas under `schemas/` for the full per-category field requirements, and the annotated starter templates under `schemas/samples/` for examples.
 
 #### Software listings
 

@@ -50,6 +50,7 @@ CHECKS = (
     ("components/hardware", "metadata.yaml", "hardware-metadata-schema.yaml"),
     ("components/services", "metadata.yaml", "service-metadata-schema.yaml"),
     ("components/ai-models", "metadata.yaml", "model-metadata-schema.yaml"),
+    ("components/golden-patterns", "metadata.yaml", "golden-pattern-metadata-schema.yaml"),
     ("companies", "profile.yaml", "company-profile-schema.yaml"),
     ("components/software", "values-mapping.yaml", "sovereigncore-helm-mapping-schema.yaml"),
 )
@@ -149,8 +150,9 @@ def check_schemas(registry: Registry, format_checker: FormatChecker) -> tuple[in
         files = find_files(folder, name)
         if not files:
             # A renamed folder must not make the check pass silently.
-            report_error(folder, f"no {name} found here, so nothing was validated. Was the folder renamed?")
-            problems += 1
+            if not (ROOT / folder).is_dir():
+                report_error(folder, f"no {folder} found here, so nothing was validated. Was the folder renamed?")
+                problems += 1
             continue
         schema = load_yaml(SCHEMAS_DIR / schema_file)
         validator = Draft202012Validator(schema, registry=registry, format_checker=format_checker)

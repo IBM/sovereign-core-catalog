@@ -10,7 +10,7 @@ description: >
   Organized by where they are used:
   (1) shared by company profiles and components,
   (2) company profiles (profile.yaml),
-  (3) component `metadata` sections (metadata.yaml: software, hardware, AI model, service),
+  (3) component `metadata` sections (metadata.yaml: software, hardware, AI model, service, golden pattern),
   (4) component `spec` sections (metadata.yaml).
 $defs:
   # ===========================================================================
@@ -41,7 +41,7 @@ $defs:
 
   # ===========================================================================
   # Component Metadata-Level Definitions
-  # Used across the `metadata` section of software, hardware, AI model and service
+  # Used across the `metadata` section of software, hardware, AI model, service and golden pattern
   # metadata.yaml files
   # ===========================================================================
 

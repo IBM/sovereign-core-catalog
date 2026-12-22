@@ -93,9 +93,12 @@ sovereign-core-catalog/
 │   ├── hardware/                 # GPUs, servers, storage, HSMs
 │   │   └── <company>/<product>/
 │   │       └── profile.yaml
-│   └── services/                 # MSPs, hosting, SI, audit partners
-│       └── <company>/
-│           └── profile.yaml
+│   ├── services/                 # MSPs, hosting, SI, audit partners
+│   │   └── <company>/
+│   │       └── profile.yaml
+│   └── golden-patterns/          # Reviewed step-by-step reference guides (guide lives in docs/golden-pattern/)
+│       └── <company>/<pattern>/
+│           └── metadata.yaml
 ├── schemas/                      # JSON Schema — one per resource kind
 ├── scripts/                      # Catalog import tooling
 └── docs/                         # Governance, onboarding, and briefing docs

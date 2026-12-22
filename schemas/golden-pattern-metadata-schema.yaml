@@ -1,0 +1,104 @@
+# JSON Schema (YAML representation) for GoldenPattern catalog entries.
+# Authoritative schema — validates components/golden-patterns/<slug>/<pattern>/metadata.yaml files.
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://sovereign-catalog.io/schemas/golden-pattern/v1alpha1"
+title: GoldenPattern
+description: >
+  Schema for golden pattern catalog entries in the Sovereign Store. A golden pattern is a
+  reviewed, step-by-step reference guide that shows how to build or integrate a capability
+  on Sovereign Core. It is documentation, not a deployable product, so it has no version
+  directory, deployment block or jurisdiction block. The guide itself lives under
+  docs/golden-pattern/<pattern>/ in this repository.
+type: object
+required:
+  - apiVersion
+  - kind
+  - metadata
+  - spec
+properties:
+  apiVersion:
+    type: string
+    const: "sovereign-catalog.io/v1alpha1"
+  kind:
+    type: string
+    const: GoldenPattern
+  metadata:
+    type: object
+    required:
+      - companyRef
+      - name
+      - shortDescription
+      - fullDescription
+      - sovereignCoreRelevance
+      - industries
+      - intendedUsers
+      - availabilityState
+      - lifecycleStatus
+      - storefrontVisibility
+    properties:
+      companyRef:
+        type: string
+        pattern: "^companies/[a-z0-9][a-z0-9-]*[a-z0-9]$"
+        description: "Relative path to the canonical company profile of the pattern's author (e.g. companies/ibm)."
+      name:
+        type: string
+        description: "Display name of the golden pattern."
+      shortDescription:
+        type: string
+        description: "Short storefront summary for cards and carousel."
+      fullDescription:
+        type: string
+        description: "Longer description for detail views: what the pattern covers, who it is for, and what the reader can build with it."
+      sovereignCoreRelevance:
+        type: string
+        description: "Explanation of why this pattern matters on Sovereign Core."
+      industries:
+        type: array
+        items:
+          $ref: "https://sovereign-catalog.io/schemas/common-definitions/v1alpha1#/$defs/industry"
+        description: "Industry segments this pattern is intended for."
+      intendedUsers:
+        type: array
+        items:
+          type: string
+        description: "Primary user roles or personas for this pattern (e.g. Platform engineers, Enterprise architects)."
+      lifecycleStatus:
+        $ref: "https://sovereign-catalog.io/schemas/common-definitions/v1alpha1#/$defs/lifecycleStatus"
+        description: "Current lifecycle state of this catalog entry. Drives storefront visibility."
+      storefrontVisibility:
+        $ref: "https://sovereign-catalog.io/schemas/common-definitions/v1alpha1#/$defs/storefrontVisibility"
+        description: "Controls whether this entry appears in the public storefront (public), is accessible by direct link only (unlisted), or is hidden from all customers (private)."
+      availabilityState:
+        $ref: "https://sovereign-catalog.io/schemas/common-definitions/v1alpha1#/$defs/availabilityState"
+        description: "Semantic availability state for storefront display."
+    additionalProperties: false
+  spec:
+    type: object
+    required:
+      - guide
+    properties:
+      guide:
+        type: string
+        pattern: "^docs/golden-pattern/[a-z0-9][a-z0-9-]*/[A-Za-z0-9_.-]+\\.md$"
+        description: "Repository path of the main guide (e.g. docs/golden-pattern/bmaas/bmaas_case.md)."
+      companionGuides:
+        type: array
+        items:
+          type: string
+          pattern: "^docs/golden-pattern/[a-z0-9][a-z0-9-]*/[A-Za-z0-9_.-]+\\.md$"
+        uniqueItems: true
+        description: "Repository paths of variant or companion guides that extend the main guide."
+      links:
+        type: object
+        properties:
+          docsUrl:
+            type: string
+            format: uri
+            description: "Public documentation URL related to the pattern."
+          productPageUrl:
+            type: string
+            format: uri
+            description: "Canonical public page for the capability the pattern builds on."
+        additionalProperties: false
+    additionalProperties: false
+additionalProperties: false
