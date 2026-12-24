@@ -136,6 +136,88 @@ properties:
             type: string
             description: "OCI URI for the Kubernetes device plugin."
         additionalProperties: true
+      hardwareCompatibility:
+        type: object
+        description: "Hardware platforms and resources this hardware profile is compatible with."
+        properties:
+          cpuArchitectures:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items:
+              type: string
+              enum: [x86, amd64, arm64, ppc64le, s390x]
+            description: >
+              CPU architectures supported by the deployment artifacts.
+              'x86' denotes 32-bit x86; 'amd64' denotes 64-bit x86 (Intel and AMD).
+          minimumResources:
+            type: object
+            description: "Minimum resources per deployment (smallest supported footprint)."
+            properties:
+              cpuCores:
+                type: number
+                exclusiveMinimum: 0
+                description: "Minimum CPU cores (fractions allowed, e.g. 0.5)."
+              memoryGiB:
+                type: number
+                exclusiveMinimum: 0
+                description: "Minimum memory in GiB."
+              storageGiB:
+                type: number
+                minimum: 0
+                description: "Minimum persistent storage in GiB."
+              storageType:
+                type: string
+                enum: [HDD, SSD, NVMe]
+                description: "Minimum storage media class required (read as 'this type or faster')."
+            additionalProperties: false
+          recommendedResources:
+            type: object
+            description: "Recommended resources for production workloads."
+            properties:
+              cpuCores:
+                type: number
+                exclusiveMinimum: 0
+                description: "Recommended CPU cores."
+              memoryGiB:
+                type: number
+                exclusiveMinimum: 0
+                description: "Recommended memory in GiB."
+              storageGiB:
+                type: number
+                minimum: 0
+                description: "Recommended persistent storage in GiB."
+              storageType:
+                type: string
+                enum: [HDD, SSD, NVMe]
+                description: "Recommended storage media class."
+            additionalProperties: false
+          gpuArchitectures:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items:
+              type: string
+              enum:
+                - nvidia-ampere
+                - nvidia-ada-lovelace
+                - nvidia-hopper
+                - nvidia-blackwell
+                - amd-cdna2
+                - amd-cdna3
+                - amd-cdna4
+                - intel-gaudi2
+                - intel-gaudi3
+            description: >
+              GPU or accelerator architectures the hardware requires or provides.
+          compatibleHardware:
+            type: array
+            uniqueItems: true
+            description: "References to hardware profiles in this catalog that are validated with this hardware."
+            items:
+              type: string
+              pattern: "^components/hardware/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$"
+        additionalProperties: false
       support:
         type: array
         description: "Named contacts who can be reached for queries about this hardware offering."
