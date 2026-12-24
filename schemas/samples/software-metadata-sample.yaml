@@ -173,6 +173,46 @@ spec:
     #   maxKubernetesVersionTested: "1.30"
     #   minOcpVersionTested: "4.13"
 
+    # [OPTIONAL] Hardware platforms and resource requirements
+    # hardwareCompatibility:
+    #   # [OPTIONAL] CPU architectures supported by the deployment artifacts
+    #   # Allowed values: x86 | amd64 | arm64 | ppc64le | s390x
+    #   #   x86   = 32-bit x86
+    #   #   amd64 = 64-bit x86 (Intel and AMD)
+    #   cpuArchitectures:
+    #     - "amd64"
+    #     - "arm64"
+    #
+    #   # [OPTIONAL] Smallest supported footprint
+    #   minimumResources:
+    #     cpuCores: 2                # number > 0, fractions allowed (e.g. 0.5)
+    #     memoryGiB: 4               # number > 0
+    #     storageGiB: 20             # number >= 0
+    #     storageType: "SSD"         # Allowed values: HDD | SSD | NVMe
+    #
+    #   # [OPTIONAL] Recommended for production workloads
+    #   recommendedResources:
+    #     cpuCores: 8
+    #     memoryGiB: 32
+    #     storageGiB: 100
+    #     storageType: "NVMe"
+    #
+    #   # [OPTIONAL] GPU / accelerator architectures the software requires
+    #   # Omit if no GPU is needed. If present, at least one item is required.
+    #   # The software runs on ANY ONE of the listed architectures.
+    #   # Allowed values (<vendor>-<architecture>):
+    #   #   nvidia-ampere | nvidia-ada-lovelace | nvidia-hopper | nvidia-blackwell
+    #   #   amd-cdna2 | amd-cdna3 | amd-cdna4
+    #   #   intel-gaudi2 | intel-gaudi3
+    #   gpuArchitectures:
+    #     - "nvidia-hopper"
+    #     - "amd-cdna3"
+    #
+    #   # [OPTIONAL] Hardware profiles in this catalog validated for this software
+    #   # Pattern: components/hardware/<company-slug>/<product-slug>
+    #   compatibleHardware:
+    #     - "components/hardware/amd/instinct-mi350p"
+
   # ----------------------------------------------------------
   # SECURITY (mandatory block)
   # ----------------------------------------------------------

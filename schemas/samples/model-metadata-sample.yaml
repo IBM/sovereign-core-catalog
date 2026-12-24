@@ -170,6 +170,38 @@ spec:
     #   # Example: "components/hardware/amd/instinct-mi350p"
     #   recommendedAccelerator: "components/hardware/<slug>/<product-slug>"
 
+    # [OPTIONAL] Hardware platforms and resource requirements
+    # hardwareCompatibility:
+    #   # [OPTIONAL] CPU architectures supported by the deployment artifacts
+    #   # Allowed values: x86 | amd64 | arm64 | ppc64le | s390x
+    #   cpuArchitectures:
+    #     - "amd64"
+    #
+    #   # [OPTIONAL] Smallest supported footprint
+    #   minimumResources:
+    #     cpuCores: 4
+    #     memoryGiB: 16
+    #     storageGiB: 50
+    #     storageType: "SSD"
+    #
+    #   # [OPTIONAL] Recommended for production workloads
+    #   recommendedResources:
+    #     cpuCores: 16
+    #     memoryGiB: 64
+    #     storageGiB: 200
+    #     storageType: "NVMe"
+    #
+    #   # [OPTIONAL] GPU / accelerator architectures the model requires
+    #   # Omit if no GPU is needed. If present, at least one item is required.
+    #   # The model runs on ANY ONE of the listed architectures.
+    #   gpuArchitectures:
+    #     - "nvidia-hopper"
+    #     - "amd-cdna3"
+    #
+    #   # [OPTIONAL] Hardware profiles in this catalog validated for this model
+    #   compatibleHardware:
+    #     - "components/hardware/amd/instinct-mi350p"
+
   # ----------------------------------------------------------
   # DEPLOYMENT (mandatory block)
   # ----------------------------------------------------------
