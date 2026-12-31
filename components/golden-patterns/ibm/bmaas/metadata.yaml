@@ -32,3 +32,6 @@ spec:
     - "docs/golden-pattern/bmaas-golden-pattern/bmaas_case_os_iso.md"
     - "docs/golden-pattern/bmaas-golden-pattern/bmaas_case_no_os.md"
     - "docs/golden-pattern/bmaas-golden-pattern/bmaas_case_gpu_storage.md"
+  links:
+    docsUrl: "https://github.com/IBM/sovereign-core-catalog/blob/main/docs/golden-pattern/bmaas-golden-pattern/bmaas_golden_pattern.md"
+    productPageUrl: "https://www.ibm.com/products/sovereign-core"
