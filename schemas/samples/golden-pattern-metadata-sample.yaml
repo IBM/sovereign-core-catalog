@@ -102,3 +102,40 @@ spec:
   # links:
   #   docsUrl: "https://www.example.com/docs/my-pattern"
   #   productPageUrl: "https://www.example.com/my-capability"
+
+  # [OPTIONAL] Hardware platforms and resource requirements
+  # hardwareCompatibility:
+  #   # [OPTIONAL] CPU architectures supported by the deployment artifacts
+  #   # Allowed values: x86 | amd64 | arm64 | ppc64le | s390x
+  #   cpuArchitectures:
+  #     - "amd64"
+  #
+  #   # [OPTIONAL] Smallest supported footprint
+  #   minimumResources:
+  #     cpuCores: 4
+  #     memoryGiB: 16
+  #     storageGiB: 50
+  #     storageType: "SSD"   # HDD | SSD | NVMe
+  #
+  #   # [OPTIONAL] Recommended for production workloads
+  #   recommendedResources:
+  #     cpuCores: 16
+  #     memoryGiB: 64
+  #     storageGiB: 200
+  #     storageType: "NVMe"
+  #
+  #   # [OPTIONAL] GPU / accelerator architectures the pattern requires
+  #   # Omit if no GPU is needed. If present, at least one item is required.
+  #   # The pattern runs on ANY ONE of the listed architectures.
+  #   # Allowed values (<vendor>-<architecture>):
+  #   #   nvidia-ampere | nvidia-ada-lovelace | nvidia-hopper | nvidia-blackwell
+  #   #   amd-cdna2 | amd-cdna3 | amd-cdna4
+  #   #   intel-gaudi2 | intel-gaudi3
+  #   gpuArchitectures:
+  #     - "nvidia-hopper"
+  #     - "amd-cdna3"
+  #
+  #   # [OPTIONAL] Hardware profiles in this catalog validated for this pattern
+  #   # Pattern: components/hardware/<company-slug>/<product-slug>
+  #   compatibleHardware:
+  #     - "components/hardware/amd/instinct-mi350p"

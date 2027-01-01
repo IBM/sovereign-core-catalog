@@ -4,7 +4,7 @@
 
 ## Type of change
 
-- [ ] New component (software / hardware / service / AI model / company profile)
+- [ ] New component (software / hardware / service / AI model / golden pattern / company profile)
 - [ ] Update to existing component
 - [ ] Schema change (`schemas/`)
 - [ ] Workflow / tooling change
@@ -15,7 +15,7 @@
 ### Metadata files
 - [ ] All new/modified `metadata.yaml` and `profile.yaml` files conform to their schema
 - [ ] `apiVersion` is `sovereign-catalog.io/v1alpha1`
-- [ ] `kind` matches the correct type (`SoftwareListing`, `HardwareProfile`, `ServiceProfile`, `ModelListing`, `CompanyProfile`)
+- [ ] `kind` matches the correct type (`SoftwareListing`, `HardwareProfile`, `ServiceProfile`, `ModelListing`, `GoldenPattern`, `CompanyProfile`)
 - [ ] `metadata.lifecycleStatus` is one of: `draft`, `review`, `approved`, `deprecated`, `retired`
 - [ ] `metadata.storefrontVisibility` is one of: `public`, `unlisted`, `private`
 - [ ] `metadata.availabilityState` is one of: `available_central_it`, `byop_ready`, `technical_assets_available`, `discoverable_only`

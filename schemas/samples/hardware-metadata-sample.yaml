@@ -165,6 +165,16 @@ spec:
 #   kmmRequired: false
 
 # ----------------------------------------------------------
+# HARDWARE COMPATIBILITY (optional block — remove entirely if not applicable)
+# ----------------------------------------------------------
+# hardwareCompatibility:
+#   cpuArchitectures:
+#     - "amd64"
+#     - "arm64"
+#   gpuArchitectures:
+#     - "amd-cdna3"
+
+# ----------------------------------------------------------
 # SUPPORT (optional block — remove entirely if not applicable)
 # Named contacts for queries about this hardware offering.
 # ----------------------------------------------------------

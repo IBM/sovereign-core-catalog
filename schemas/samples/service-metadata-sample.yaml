@@ -155,6 +155,18 @@ spec:
 #     airGappedReady: true
 
 # ----------------------------------------------------------
+# HARDWARE COMPATIBILITY (optional block — remove entirely if not applicable)
+# ----------------------------------------------------------
+# hardwareCompatibility:
+#   cpuArchitectures:
+#     - "amd64"
+#   minimumResources:
+#     cpuCores: 4
+#     memoryGiB: 16
+#     storageGiB: 100
+#     storageType: "SSD"
+
+# ----------------------------------------------------------
 # SUPPORT (optional block — remove entirely if not applicable)
 # Named contacts for queries about this service offering.
 # ----------------------------------------------------------
